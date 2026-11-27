@@ -9,9 +9,9 @@ const CITY = {
   sharm: { az: "Şarm-əl-Şeyx", lat: 27.95, lng: 34.36, bb: [27.6, 28.4, 34.0, 34.75] },
 };
 const CAT = {
-  qedim: { az: "Qədim Misir", c: "#C8902E", e: "🏛" }, muzey: { az: "Muzey", c: "#8B5CF6", e: "🖼" }, dini: { az: "Məscid / kilsə", c: "#0E9F8E", e: "🕌" },
-  bazar: { az: "Bazar", c: "#E46B3C", e: "🛍" }, yemek: { az: "Yemək", c: "#D9435B", e: "🍽" }, nil: { az: "Nil / mənzərə", c: "#2F7BD6", e: "⛵" },
-  deniz: { az: "Dəniz / səfər", c: "#0891B2", e: "🐠" }, gezinti: { az: "Gəzinti", c: "#5E9E4A", e: "🌴" }, hava: { az: "Hava limanı", c: "#64748B", e: "✈️" },
+  yemek: { az: "Yemək", c: "#D9435B", e: "🍽" }, qedim: { az: "Qədim Misir", c: "#C8902E", e: "🏛" }, gezinti: { az: "Gəzinti", c: "#5E9E4A", e: "🌴" },
+  nil: { az: "Nil / mənzərə", c: "#2F7BD6", e: "⛵" }, deniz: { az: "Dəniz / səfər", c: "#0891B2", e: "🐠" }, dini: { az: "Məscid / kilsə", c: "#0E9F8E", e: "🕌" },
+  muzey: { az: "Muzey", c: "#8B5CF6", e: "🖼" }, bazar: { az: "Bazar", c: "#E46B3C", e: "🛍" }, hava: { az: "Hava limanı", c: "#64748B", e: "✈️" },
 };
 // [id, name, cat, city, lat, lng, description]
 const P = [
@@ -35,6 +35,10 @@ const P = [
  ["ninepyr","9 Pyramids Lounge (piramida mənzərəli)","yemek","cairo",29.96778,31.13192,"Platonun içində, piramida mənzərəli kafe-restoran. 09:00–15:30 açıqdır."],
  ["koshary","Koshary Abou Tarek","yemek","cairo",30.05009,31.23793,"Misirin milli yeməyi koşari üçün ən məşhur yer. Sadə, ucuz və çox dadlı."],
  ["zooba","Zööba (Zamalek)","yemek","cairo",30.06107,31.21931,"Müasir Misir küçə yeməkləri: taameya (falafel), koşari, təzə şirələr."],
+ ["pyr139","139 Pyramids Lounge (piramida mənzərəli)","yemek","cairo",29.97697,31.14409,"Sfinks girişinin yanında, damdan piramidaların gözəl mənzərəsi. Misir yeməkləri, qril; axşam piramidalar işıqlı görünür."],
+ ["mazmazza","Mazmazza (plato içində)","yemek","cairo",29.97629,31.12494,"Platonun içində, piramida mənzərəli müasir Misir mətbəxi. Axşam yeməyi üçün rezerv məcburidir."],
+ ["zeeyara","Zeeyara (Əl-Müizz, dam restoranı)","yemek","cairo",30.05217,31.26188,"Əl-Müizz küçəsində damda yerli Misir yeməkləri, təndir çörəyi. Rezerv tövsiyə olunur."],
+ ["mahfouz","Nəcib Məhfuz kafesi (Xan əl-Xəlili)","yemek","cairo",30.04806,31.26162,"Bazarın içində sakit, gözəl bəzədilmiş restoran-kafe. Səs-küydən dincəlmək üçün."],
  ["saqqara","Səqqarə — Coser piramidası","qedim","cairo",29.87128,31.21650,"Dünyanın ən qədim pilləli piramidası (~4700 il). Gizədən ~40 dəq. Vaxt olarsa."],
  ["cai","Qahirə hava limanı (CAI)","hava","cairo",30.11200,31.40000,"Beynəlxalq hava limanı. Daxili uçuşlar adətən Terminal 3/2-dən olur — biletdə yoxlayın."],
  // Sharm
@@ -44,6 +48,10 @@ const P = [
  ["soho","SOHO Square","gezinti","sharm",27.96249,34.39374,"Rəqs edən fəvvarə şousu, buz meydançası, kafe və mağazalar. Axşam gedin. Otelə ~15 dəq."],
  ["naama","Naama Bay sahil yolu","gezinti","sharm",27.91400,34.33000,"Şarmın mərkəzi: dəniz kənarı gəzinti yolu, restoranlar, kafelər."],
  ["farsha","Farsha Mountain Lounge","yemek","sharm",27.84968,34.30759,"Qayalar üzərində fənərli məşhur kafe, gün batımı mənzərəsi. Axşamlar növbə uzun olur — tez gedin."],
+ ["sobhy","Sobhy Kaber (Səhabə mənzərəli dam)","yemek","sharm",27.86630,34.29678,"Köhnə bazarda, damından Səhabə məscidi və bazar görünür. Böyük porsiyalar, Misir qrili, sərfəli qiymət."],
+ ["hossieny","El Hossieny (qril)","yemek","sharm",27.86719,34.29338,"Köhnə bazarda məşhur qril restoranı: kofta, kabab, dolma."],
+ ["mahony","Mahony (dəniz məhsulları, Naama Bay)","yemek","sharm",27.91140,34.32124,"Naama Bay-də çox bəyənilən balıq restoranı. Balığı özünüz seçirsiniz."],
+ ["masrien","El Masrien (Misir mətbəxi, Naama Bay)","yemek","sharm",27.91062,34.32302,"Ənənəvi Misir yeməkləri, gecə-gündüz açıqdır. Hesabı yoxlayın — sifariş etmədiyiniz salatı silsinlər."],
  ["museum-sharm","Şarm-əl-Şeyx muzeyi","muzey","sharm",27.93233,34.34574,"Kiçik amma gözəl qədim Misir muzeyi. 10:00–13:00 və 17:00–23:00 açıqdır."],
  ["rasmohammed","Ras Məhəmməd milli parkı","deniz","sharm",27.79376,34.17804,"Misirin ilk milli parkı. Dünyanın ən gözəl mərcan riflərindən. Qayıqla tam günlük səfər."],
  ["tiran","Tiran rifləri (qayıq səfəri)","deniz","sharm",27.95000,34.55000,"Tiran boğazındakı məşhur riflər — snorkel və dəniz mənzərəsi üçün qayıq səfəri."],
@@ -76,14 +84,32 @@ const EX = {
  "museum-sharm": { pid: "ChIJY5_p7Z03UxQRYExafv8eQOY" },
  rasmohammed: { pid: "ChIJjaZakvEjUxQRRZNUw4HthtI" },
  nabq: { pid: "ChIJDzm8TMhTUxQRyVJlc3UEoNY" },
+ pyr139: { pid: "ChIJ1dJt_-ZFWBQRkOyqgVRS8g0", h: "07:00-01:00", tel: "+20 10 93092222" },
+ mazmazza: { pid: "ChIJnZ418pVPWBQRjZpBpuVj7y4", h: "08:00-23:00", tel: "+20 10 40667332" },
+ zeeyara: { pid: "ChIJu7w5ZCxBWBQRu1qGUsu_cb8", h: "07:00-01:00", tel: "+20 10 22338401" },
+ mahfouz: { pid: "ChIJd_AS459AWBQRgz8bhEbXjgM", h: "10:00-24:00" },
+ sobhy: { pid: "ChIJ78qzDwk7UxQRFQMhuB_cHeQ", h: "12:00-02:00", tel: "+20 11 01107541" },
+ hossieny: { pid: "ChIJ1zelxS86UxQRPiTnD_ovrFA", h: "12:30-02:00", tel: "+20 12 77240350" },
+ mahony: { pid: "ChIJaYihni04UxQRj03fFSZgnXI", h: "12:00-24:00", tel: "+20 11 00100031" },
+ masrien: { pid: "ChIJL4o1VCw4UxQRVw0Rbdrivro", h: "00:00-24:00" },
  ssh: { pid: "ChIJ9dN6VgxJUxQRbe0t-lw5ydc" },
 };
-const POI = P.map(a => Object.assign({ id: a[0], name: a[1], cat: a[2], city: a[3], lat: a[4], lng: a[5], d: a[6] }, EX[a[0]] || {}));
+const AR = {
+ "pyr-khufu": "الهرم الأكبر، هضبة الأهرامات، الجيزة", "pyr-khafre": "أهرامات الجيزة", "pyr-menkaure": "أهرامات الجيزة", sphinx: "أبو الهول، الجيزة", panorama: "البانوراما، هضبة الأهرامات",
+ gem: "المتحف المصري الكبير", egmuseum: "المتحف المصري، ميدان التحرير", citadel: "قلعة صلاح الدين - مسجد محمد علي", "alazhar-park": "حديقة الأزهر", alazhar: "الجامع الأزهر",
+ khan: "خان الخليلي", muizz: "شارع المعز", fishawy: "مقهى الفيشاوي، خان الخليلي", hanging: "الكنيسة المعلقة، مصر القديمة", cairotower: "برج القاهرة، الزمالك",
+ felucca: "مرسى الفلوكة، كورنيش النيل، جاردن سيتي", nilemaxim: "مركب نايل ماكسيم، الزمالك", ninepyr: "ناين بيراميدز لاونج، هضبة الأهرامات", koshary: "كشري أبو طارق، وسط البلد", zooba: "زووبا، الزمالك",
+ pyr139: "١٣٩ بيراميدز لاونج، نزلة السمان", mazmazza: "مزمزة، هضبة الأهرامات", zeeyara: "مطعم زيارة، شارع المعز", mahfouz: "مقهى نجيب محفوظ، خان الخليلي",
+ saqqara: "هرم زوسر، سقارة", cai: "مطار القاهرة الدولي", oldmarket: "السوق القديم، شرم الشيخ", sahaba: "مسجد الصحابة، شرم الشيخ", cathedral: "الكاتدرائية السماوية، شرم الشيخ",
+ soho: "سوهو سكوير، شرم الشيخ", naama: "خليج نعمة، شرم الشيخ", farsha: "فرشة كافيه، شرم الشيخ", "museum-sharm": "متحف شرم الشيخ", rasmohammed: "محمية رأس محمد", nabq: "محمية نبق",
+ ssh: "مطار شرم الشيخ الدولي", sobhy: "مطعم صبحي كابر، السوق القديم، شرم الشيخ", hossieny: "مطعم الحسيني، السوق القديم، شرم الشيخ", mahony: "مطعم ماهوني، خليج نعمة", masrien: "مطعم المصريين، خليج نعمة",
+};
+const POI = P.map(a => Object.assign({ id: a[0], name: a[1], cat: a[2], city: a[3], lat: a[4], lng: a[5], d: a[6], ar: AR[a[0]] }, EX[a[0]] || {}));
 const byId = Object.fromEntries(POI.map(p => [p.id, p]));
 Object.values(HOTELS).forEach(h => { byId[h.id] = Object.assign({ cat: "hotel", city: h.id === "hotel-cairo" ? "cairo" : "sharm", d: h.addr }, h); });
 
 // ---------- the plan (gəzinti əsasdır). item: t = time, n = what, x = details, p = place id, k = key moment (fixed time), opt = optional ----------
-const PLAN0 = { v: 3, days: [
+const PLAN0 = { v: 4, days: [
  { d: "2026-11-27", city: "cairo", t: "27 noyabr", w: "Cümə", title: "Yola düşmə və Qahirəyə gəliş", brief: "07:30", tip: "Ciddədə 2 saat 25 dəq tranzit — tranzit zonasından çıxmayın. Viza üçün nağd dollar hazır saxlayın.", items: [
   { t: "11:00", tl: "13:00", n: "Bakı → Ciddə uçuşu", x: "Heydər Əliyev aeroportu, Bakı vaxtı ilə 13:00. Ciddəyə yerli vaxtla 16:35-də enirsiniz.", k: 1 },
   { t: "15:35", tl: "16:35", n: "Ciddədə tranzit (2 s 25 dəq)", x: "Saatlar Ciddə vaxtıdır. Pasport nəzarətindən keçmədən tranzit zonasında qalın. Növbəti uçuş 19:00-da.", k: 1 },
@@ -98,7 +124,7 @@ const PLAN0 = { v: 3, days: [
   { t: "08:45", n: "Böyük Piramida (Xeops)", x: "Səhər tez gəlmək ən yaxşısıdır — həm sərin, həm sakit. İçəri girmək ayrıca biletdir: dar və isti dəhlizdir, klaustrofobiyası olan girməsin.", p: "pyr-khufu", k: 1 },
   { t: "10:00", n: "Panorama nöqtəsi — 9 piramida bir kadrda", x: "Ən gözəl ümumi foto buradadır. Platonun avtobusu ilə gedin.", p: "panorama" },
   { t: "11:00", n: "Böyük Sfinks və Vadi məbədi", x: "Sfinksin “öpüşmə” fotosu üçün sol tərəfdəki terrasdan çəkin.", p: "sphinx" },
-  { t: "12:15", n: "Nahar: 9 Pyramids Lounge", x: "Piramida mənzərəli restoran, platonun içindədir (15:30-dək açıqdır).", p: "ninepyr" },
+  { t: "12:15", n: "Nahar: 9 Pyramids Lounge", x: "Piramida mənzərəli restoran, platonun içindədir (15:30-dək açıqdır). Alternativ: Mazmazza (plato içində) və ya platodan çıxanda 139 Pyramids Lounge.", p: "ninepyr" },
   { t: "14:00", n: "Böyük Misir Muzeyi (GEM)", x: "Platodan ~5–10 dəq taksi. Bilet yalnız onlayn və vaxtlıdır — əvvəlcədən alın. Şənbə 21:00-dək açıqdır. Mütləq: Böyük pilləkən, II Ramzesin 11 m-lik heykəli, Tutanxamon qalereyaları, Xufu günəş qayığı.", p: "gem", k: 1 },
   { t: "18:30", n: "Muzeydən otelə (Uber ~40 dəq)", x: "Axşam tıxac ola bilər.", p: "hotel-cairo" },
   { t: "19:30", n: "Şam yeməyi və istirahət", x: "Yorğun gün olacaq. Oteldə və ya yaxında. Dadmaq üçün: Zööba (Zamalek, ~10 dəq taksi).", p: "zooba", opt: 1 },
@@ -108,7 +134,7 @@ const PLAN0 = { v: 3, days: [
   { t: "09:00", n: "Səlahəddin qalası və Məhəmməd Əli məscidi", x: "Otel → qala Uber ~25 dəq. Qalanın terrasından bütün Qahirə görünür. Məscidə girəndə ayaqqabı çıxarılır.", p: "citadel", k: 1 },
   { t: "11:30", n: "Əl-Əzhər məscidi", x: "Qaladan taksi ~10 dəq. Dünyanın ən qədim universitet-məscidlərindən.", p: "alazhar" },
   { t: "12:15", n: "Xan əl-Xəlili bazarı", x: "Fənər, ətir, ədviyyat, suvenir. Qiymətin yarısından başlayın — bazarlıq normaldır. Çanta və telefonu önünüzdə saxlayın.", p: "khan" },
-  { t: "13:30", n: "Əl-Müizz küçəsi və nahar", x: "Orta əsr məscid və mədrəsələr küçəsi. Naharı bazarın yaxınlığında edin; Əl-Fişavidə çay içsəniz, qiyməti əvvəlcə soruşun.", p: "muizz" },
+  { t: "13:30", n: "Əl-Müizz küçəsi və nahar", x: "Orta əsr məscid və mədrəsələr küçəsi. Nahar: Zeeyara (küçənin üstündə dam restoranı) və ya bazarın içindəki Nəcib Məhfuz kafesi. Əl-Fişavidə çay içsəniz, qiyməti əvvəlcə soruşun.", p: "zeeyara" },
   { t: "15:30", n: "Otelə qayıdış və istirahət", x: "Bazar → otel Uber ~30 dəq.", p: "hotel-cairo" },
   { t: "16:15", n: "Gün batımında felukka (Nil)", x: "Gün ~16:55-də batır. Garden City/Dokki sahilində felukka sahibləri olur; 1 saat üçün qiyməti minməzdən əvvəl razılaşdırın (qayıq başına).", p: "felucca", k: 1 },
   { t: "17:45", n: "Qahirə qülləsi — gecə mənzərəsi", x: "Felukkadan taksi ~10 dəq. Axşam növbə ola bilər.", p: "cairotower", opt: 1 },
@@ -136,7 +162,7 @@ const PLAN0 = { v: 3, days: [
   { t: "15:30", n: "Otel → Səmavi kafedral (taksi ~30 dəq)", x: "İçi əl ilə çəkilmiş rəsmlərlə doludur.", p: "cathedral", k: 1 },
   { t: "16:30", n: "Əs-Səhabə məscidi", x: "Gün batımı və işıqlar yananda ən gözəldir.", p: "sahaba", k: 1 },
   { t: "17:15", n: "Köhnə bazar (Old Market)", x: "Suvenir, ədviyyat, xurma, ətir. Bir neçə dükanda qiyməti müqayisə edin, bazarlıq edin.", p: "oldmarket" },
-  { t: "19:00", n: "Şam yeməyi: bazarda və ya Farsha-da", x: "Farsha qayalar üzərində fənərli məşhur kafedir — axşam növbə uzundur.", p: "farsha", opt: 1 },
+  { t: "19:00", n: "Şam yeməyi: Sobhy Kaber (Səhabə mənzərəli dam)", x: "Köhnə bazarda, sərfəli Misir qrili. Alternativ: El Hossieny (qril) və ya gün batımı üçün Farsha kafesi (növbə uzun olur).", p: "sobhy", opt: 1 },
   { t: "21:00", n: "Otelə qayıdış (taksi ~30 dəq)", x: "", p: "hotel-sharm" },
  ]},
  { d: "2026-12-03", city: "sharm", t: "3 dekabr", w: "Cümə axşamı", title: "Səhra safarisi və bədəvi şam yeməyi", brief: "08:00", tip: "Səhrada axşam sərin olur — nazik gödəkçə götürün. Sabah 07:45-də hava limanına çıxış: çamadanları bu axşam yığın.", items: [

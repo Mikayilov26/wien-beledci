@@ -3,7 +3,7 @@
 const API = "https://trdtnccapajlvowdavlb.supabase.co/functions/v1/misir";
 const PEOPLE = ["Rauf", "Leyla", "Sədaqət"];
 const TZ = "Africa/Cairo";
-const VERSION = "1";
+const VERSION = "2";
 
 /* ---------- utils ---------- */
 const $ = s => document.querySelector(s);
@@ -518,7 +518,11 @@ async function reco() {
 }
 
 /* ---------- 🔊 speech (server MP3: works even on silent mode) ---------- */
-const player = new Audio(); player.preload = "auto"; let spkSeq = 0;
+const player = new Audio(); player.preload = "auto"; let spkSeq = 0, audioUnlocked = false;
+// iPhone only lets sound play after a tap: unlock the player on the first touch, so the translation can be read aloud automatically
+const SILENT = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=";
+function unlockAudio() { if (audioUnlocked) return; audioUnlocked = true; try { player.src = SILENT; const p = player.play(); if (p && p.catch) p.catch(() => { audioUnlocked = false; }); } catch (e) { audioUnlocked = false; } }
+document.addEventListener("touchend", unlockAudio, { passive: true }); document.addEventListener("click", unlockAudio);
 function stopSpeak() { spkSeq++; try { player.pause(); } catch (e) {} try { speechSynthesis.cancel(); } catch (e) {} }
 async function speak(text, lang) {
   stopSpeak(); const my = spkSeq; toast("🔊 …", 1200);
@@ -542,18 +546,45 @@ function renderPhr(q) {
   $$("[data-sp]").forEach(b => b.onclick = () => { speak(PHR[b.dataset.sp][1], "ar"); useTrack("phr"); });
   $$("[data-big]").forEach(b => b.onclick = () => showBig(PHR[b.dataset.big][1], PHR[b.dataset.big][0], PHR[b.dataset.big][2]));
 }
-function showBig(ar, az, pr) { $("#bigBox").innerHTML = `<div class="big-ar">${esc(ar)}</div><div class="mute">${esc(az)}</div>${pr ? `<div class="sm dim mt">🗣 ${esc(pr)}</div>` : ""}<div class="row mt"><button class="btn grow" id="bgSp">🔊 Səsləndir</button><button class="btn pri grow" id="bgX">Bağla</button></div>`; $("#bigModal").classList.add("on"); $("#bgSp").onclick = () => speak(ar, "ar"); $("#bgX").onclick = closeModal; }
+function showBig(ar, az, pr, lang) { lang = lang || "ar"; $("#bigBox").innerHTML = `<div class="big-ar" style="direction:${lang === "ar" ? "rtl" : "ltr"}">${esc(ar)}</div><div class="mute">${esc(az)}</div>${pr ? `<div class="sm dim mt">🗣 ${esc(pr)}</div>` : ""}<div class="row mt"><button class="btn grow" id="bgSp">🔊 Səsləndir</button><button class="btn pri grow" id="bgX">Bağla</button></div>`; $("#bigModal").classList.add("on"); $("#bgSp").onclick = () => speak(ar, lang); $("#bgX").onclick = closeModal; }
 $("#trIn").addEventListener("input", e => renderPhr(e.target.value));
-$("#trF").onsubmit = async e => {
-  e.preventDefault(); const q = $("#trIn").value.trim(); if (!q) return; useTrack("tr");
+let trTo = LS.get("trTo", "ar");
+const TRL = { ar: "ərəbcə", en: "ingiliscə" };
+function setTrTo(l) { trTo = l; LS.set("trTo", l); $$("#trTo [data-l]").forEach(x => x.classList.toggle("on", x.dataset.l === l)); $("#trGo").textContent = "→ " + TRL[l]; }
+$$("#trTo [data-l]").forEach(b => b.onclick = () => setTrTo(b.dataset.l));
+async function sayTranslate(q, auto) {
+  q = String(q || "").trim(); if (!q) return; useTrack(auto ? "trvoice" : "tr");
+  const to = trTo, card = t => `<div class="card mt">${t}</div>`;
   $("#trOut").innerHTML = loading("Tərcümə edirəm…");
   try {
-    const j = await api("gt", { q, sl: "az", tl: "ar" });
-    let pr = ""; try { const t = await ai({ mode: "translit", max_tokens: 120, prompt: `Bu ərəbcə ifadənin Misir ləhcəsində oxunuşunu yalnız Azərbaycan hərfləri ilə yaz (heç nə əlavə etmə): ${j.text}` }); pr = t.trim().split("\n")[0]; } catch (e2) {}
-    $("#trOut").innerHTML = `<div class="card mt"><div class="ar">${esc(j.text)}</div>${pr ? `<div class="sm mute mt">🗣 ${esc(pr)}</div>` : ""}<div class="row mt"><button class="btn grow" id="trSp">🔊 Səsləndir</button><button class="btn grow" id="trBig">⛶ Göstər</button></div></div>`;
-    $("#trSp").onclick = () => speak(j.text, "ar"); $("#trBig").onclick = () => showBig(j.text, q, pr);
-  } catch (err) { $("#trOut").innerHTML = `<div class="card mt">${esc(aiErr(err))}</div>`; }
-};
+    const j = await api("gt", { q, sl: "auto", tl: to });
+    let pr = "";
+    if (to === "ar") { try { const t = await ai({ mode: "translit", max_tokens: 120, prompt: `Bu ərəbcə ifadənin oxunuşunu yalnız Azərbaycan hərfləri ilə yaz (heç nə əlavə etmə): ${j.text}` }); pr = t.trim().split("\n")[0]; } catch (e2) {} }
+    $("#trOut").innerHTML = card(`<div class="sm mute">🙋 ${esc(q)}</div><div class="${to === "ar" ? "ar" : ""} mt" style="${to === "ar" ? "" : "font:700 24px/1.3 'New York',Georgia,serif;color:var(--lapis)"}">${esc(j.text)}</div>${pr ? `<div class="sm mute mt">🗣 ${esc(pr)}</div>` : ""}<div class="row mt"><button class="btn grow" id="trSp">🔊 Yenə səsləndir</button><button class="btn grow" id="trBig">⛶ Göstər</button></div>`);
+    $("#trSp").onclick = () => speak(j.text, to); $("#trBig").onclick = () => showBig(j.text, q, pr, to);
+    if (auto) speak(j.text, to);
+  } catch (err) { $("#trOut").innerHTML = card(esc(aiErr(err))); }
+}
+$("#trF").onsubmit = e => { e.preventDefault(); sayTranslate($("#trIn").value, false); };
+// 🎤 we speak Azerbaijani → it is translated and read aloud in Arabic / English
+let saRec = null;
+function startSay(lang) {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) return toast("Bu telefonda səs tanıma yoxdur — mətni yaz");
+  if (saRec) { try { saRec.stop(); } catch (e) {} return; }
+  let got = "", failed = false;
+  saRec = new SR(); saRec.lang = lang; saRec.interimResults = true; saRec.continuous = false;
+  $("#saMic").classList.add("on"); $("#saHint").textContent = "Dinləyirəm… danış";
+  saRec.onresult = e => { got = Array.from(e.results).map(r => r[0].transcript).join(" "); $("#trIn").value = got; };
+  saRec.onerror = e => { failed = true; if (lang === "az-AZ" && /language-not-supported|no-speech|network/.test(e.error || "")) { LS.set("sayLang", "tr-TR"); } else if (e.error === "not-allowed") toast("Mikrofon icazəsi lazımdır: Ayarlar → Safari → Mikrofon"); };
+  saRec.onend = () => {
+    $("#saMic").classList.remove("on"); $("#saHint").textContent = "Bas və azərbaycanca danış — tərcüməni səsli oxuyacam"; saRec = null;
+    if (got.trim()) sayTranslate(got, true);
+    else if (failed && lang === "az-AZ") startSay("tr-TR"); // iPhone may not know Azerbaijani: Turkish recognition understands it well
+  };
+  try { saRec.start(); } catch (e) { saRec = null; $("#saMic").classList.remove("on"); }
+}
+$("#saMic").onclick = () => startSay(LS.get("sayLang", "az-AZ"));
 $$("#trMode button").forEach(b => b.onclick = () => { $$("#trMode button").forEach(x => x.classList.toggle("on", x === b)); $("#trSay").hidden = b.dataset.m !== "say"; $("#trListen").hidden = b.dataset.m === "say"; });
 let lsLang = "ar";
 $$("#lsSrc [data-l]").forEach(b => b.onclick = () => { lsLang = b.dataset.l; $$("#lsSrc [data-l]").forEach(x => x.classList.toggle("on", x === b)); });
@@ -573,7 +604,7 @@ $("#lsGo").onclick = listenTr;
 async function listenTr() {
   const q = $("#lsIn").value.trim(); if (!q) return; useTrack("listen");
   const o = $("#lsOut"); o.hidden = false; o.innerHTML = `<span class="spin"></span>`;
-  try { const j = await api("gt", { q, sl: lsLang, tl: "az" }); o.innerHTML = `<b style="font-size:19px">${esc(j.text)}</b><div class="row mt"><button class="btn s" id="lsSp">🔊</button></div>`; $("#lsSp").onclick = () => speak(j.text, "az"); }
+  try { const j = await api("gt", { q, sl: "auto", tl: "az" }); o.innerHTML = `<div class="sm mute">${esc(q)}</div><b style="font-size:20px;display:block;margin-top:6px">${esc(j.text)}</b><div class="row mt"><button class="btn s" id="lsSp">🔊 Azərbaycanca dinlə</button><button class="btn s" id="lsReply">↩︎ Cavab ver</button></div>`; $("#lsSp").onclick = () => speak(j.text, "az"); $("#lsReply").onclick = () => { setTrTo(lsLang === "en" ? "en" : "ar"); $$("#trMode button")[0].click(); $("#trIn").value = ""; $("#trIn").focus(); }; }
   catch (e) { o.textContent = aiErr(e); }
 }
 
@@ -710,9 +741,9 @@ function initMap() {
 }
 function mapFail() { map = null; const h = hotel(); $("#map").innerHTML = `<div class="card" style="margin:110px 16px">Xəritə yüklənmədi — internet zəifdir. <button class="btn s mt" id="mapRetry">🔄 Yenidən</button> <a class="btn s mt" href="https://www.google.com/maps/@${h.lat},${h.lng},13z" target="_blank" rel="noopener">Google Maps</a></div>`; if ($("#mapRetry")) $("#mapRetry").onclick = initMap; }
 function planStops(city) {
-  const day = tripDay(); if (day.city !== city) return [];
+  const day = tripDay();
   const seen = new Set(), out = [];
-  day.items.forEach(it => { const p = byId[it.p]; if (!p || p.cat === "hotel" || seen.has(p.id)) return; seen.add(p.id); out.push(Object.assign({}, p, { _n: out.length + 1, _t: it.t })); });
+  day.items.forEach(it => { const p = byId[it.p]; if (!p || p.cat === "hotel" || p.city !== city || seen.has(p.id)) return; seen.add(p.id); out.push(Object.assign({}, p, { _n: out.length + 1, _t: it.t })); });
   return out;
 }
 function visiblePois() {
@@ -807,7 +838,7 @@ function taxiFor(p) {
   $("#bigModal").classList.add("on"); $("#txCard").onclick = () => driverCard(p); $("#txX").onclick = closeModal;
 }
 function driverCard(p) {
-  const ar = p.ar || (p.cat === "hotel" ? p.ar : null);
+  const ar = p.ar;
   $("#bigBox").innerHTML = `<div class="sm dim">من فضلك وديني هنا — Zəhmət olmasa məni bura aparın:</div><div class="taxi">${esc(ar || short(p.name))}</div><div style="font-size:18px;font-weight:700">${esc(short(p.name))}</div>${p.addr ? `<div class="mute">${esc(p.addr)}</div>` : ""}<div class="sm dim mt">${p.lat.toFixed(5)}, ${p.lng.toFixed(5)}</div><button class="btn pri wide mt" id="dcX">Oldu</button>`;
   $("#bigModal").classList.add("on"); $("#dcX").onclick = closeModal;
 }
@@ -907,6 +938,12 @@ async function pushCheck() {
     renderSetup();
   } catch (e) {}
 }
+function pushStatus() {
+  const on = LS.get("pushOk", false) && "Notification" in window && Notification.permission === "granted";
+  if (!on) return enablePush();
+  alertBox("🔔 Bildirişlər açıqdır", `Səhər brifinqi, uçuş və rezerv xatırlatmaları bu telefona gələcək.<button class="btn wide mt" id="psTest">Test bildirişi göndər</button>`);
+  $("#psTest").onclick = async () => { try { const t = await api("push.test"); toast(t.sent ? "✓ Göndərildi — bir neçə saniyəyə gəlməlidir" : "Göndərilmədi — “Bildirişləri yenidən aç”", 4000); if (!t.sent) { LS.set("pushOk", false); enablePush(); } } catch (e) { toast(aiErr(e)); } };
+}
 function renderBell() { const n = (S.inbox || []).filter(x => x.t > LS.get("bellSeen", 0)).length; $("#bellBtn").innerHTML = "🔔" + (n ? `<i class="bdg">${n}</i>` : ""); }
 $("#bellBtn").onclick = () => {
   LS.set("bellSeen", Date.now()); renderBell();
@@ -929,7 +966,7 @@ function openMore(k) {
   useTrack("more:" + k);
   if (k === "tr") return goView("tr");
   if (k === "taxi") { const nn = nowNext(); const it = nn.next != null ? nn.day.items[nn.next] : null; return taxiFor((it && byId[it.p]) || byId[hotel().id]); }
-  if (k === "push") return enablePush();
+  if (k === "push") return pushStatus();
   if (curView() !== "more") goView("more");
   moreTab = k;
   if (k === "book") return bookScreen();
@@ -1046,7 +1083,7 @@ function goView(v) {
   if (v === "plan") { planDay = planDay || tripDay().d; renderPlan(); }
   if (v === "exp") renderExp();
   if (v === "more") { if (!moreTab) renderMore(); }
-  if (v === "tr") renderPhr($("#trIn").value);
+  if (v === "tr") { setTrTo(trTo); renderPhr($("#trIn").value); }
 }
 $$("#nav button").forEach(b => b.onclick = () => { if (b.dataset.v === "more" && curView() === "more") moreTab = null; if (b.dataset.v === "plan" && curView() === "plan") planDay = tripDay().d; goView(b.dataset.v); });
 $$("[data-go]").forEach(b => b.onclick = () => goView(b.dataset.go));
@@ -1058,7 +1095,8 @@ async function checkVersion() {
     const v = (await (await fetch("version.txt?t=" + Date.now(), { cache: "no-store" })).text()).trim();
     if (v && v !== VERSION) {
       if ("serviceWorker" in navigator) { const r = await navigator.serviceWorker.getRegistration(); if (r) await r.update(); }
-      if (!typing() && $("#result").hidden) { location.reload(); } else LS.set("pendingReload", true);
+      if (LS.get("reloadedFor", "") === v) return; // never loop
+      if (!typing() && $("#result").hidden) { LS.set("reloadedFor", v); location.reload(); }
     }
   } catch (e) {}
 }

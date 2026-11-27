@@ -160,7 +160,7 @@ nav button svg{width:24px;height:24px}nav button.on{color:var(--lapis)}
 .tl .t{font-weight:800;color:var(--lapis);font-size:14px;padding-top:2px}
 .tl b{display:block;font-size:15.5px}.tl .x2{font-size:14px;color:var(--mute);margin-top:2px}
 .tl .ops{margin-top:6px;display:flex;gap:14px;flex-wrap:wrap}
-.opt{font-size:11px;font-weight:700;color:var(--gold2);background:#FFF3DA;border-radius:6px;padding:1px 6px;margin-left:4px;vertical-align:2px}
+.opt{white-space:nowrap;font-size:11px;font-weight:700;color:var(--gold2);background:#FFF3DA;border-radius:6px;padding:1px 6px;margin-left:4px;vertical-align:2px}
 .tip{background:#FFF8E8;border-radius:14px;padding:10px 12px;font-size:14px;margin-bottom:10px}
 .tp{display:flex;gap:10px;padding:9px 0;border-top:1px solid var(--line);align-items:baseline;cursor:pointer}.tp:first-of-type{border-top:0}
 .tp b{min-width:44px;color:var(--lapis);font-size:14px}.tp.done span{color:var(--dim);text-decoration:line-through}.tp.nowi{font-weight:700}
@@ -272,7 +272,9 @@ nav button svg{width:24px;height:24px}nav button.on{color:var(--lapis)}
       <button class="back" data-goback>← Geri</button>
       <div class="seg" id="trMode"><button data-m="say" class="on">🙋 Mən deyirəm</button><button data-m="listen">👂 Onlar deyir</button></div>
       <div id="trSay">
-        <form class="ask" id="trF"><input class="inp" id="trIn" placeholder="Yaz və ya axtar: neçəyədir, tualet…" autocomplete="off" autocapitalize="off"><button class="btn pri">→ ərəbcə</button></form>
+        <div class="chips mt" id="trTo"><span class="sm mute" style="align-self:center">Nəyə:</span><button class="chip on" data-l="ar">🇪🇬 Ərəbcə</button><button class="chip" data-l="en">🇬🇧 İngiliscə</button></div>
+        <div class="card mt" style="text-align:center"><button class="mic" id="saMic" aria-label="Danış">🎤</button><div class="sm mute" id="saHint" style="margin-top:8px">Bas və azərbaycanca danış — tərcüməni səsli oxuyacam</div></div>
+        <form class="ask" id="trF"><input class="inp" id="trIn" placeholder="…və ya yaz / axtar: neçəyədir, tualet" autocomplete="off" autocapitalize="off"><button class="btn pri" id="trGo">→ ərəbcə</button></form>
         <div id="trOut"></div>
         <div class="chips mt" id="phrGroups"></div>
         <div class="card mt" id="phrList"></div>
@@ -302,7 +304,7 @@ nav button svg{width:24px;height:24px}nav button.on{color:var(--lapis)}
 <div class="modal" id="bigModal" style="align-items:center"><div class="box" style="border-radius:24px;margin:16px" id="bigBox"></div></div>
 <div class="toast" id="toast"></div>
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js" defer></script>
-<script src="data.js?v=1"></script>
-<script src="app.js?v=1"></script>
+<script src="data.js?v=2"></script>
+<script src="app.js?v=2"></script>
 </body>
 </html>
