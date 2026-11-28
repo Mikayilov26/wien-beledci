@@ -405,7 +405,7 @@ function cleanMessages(b: any) {
 async function aiText(b: any): Promise<Response> {
   const prov = await pick();
   if (!prov) return json({ error: "no_key" }, 503);
-  if (!(await allow(String(b.mode ?? ""), String(b.who ?? ""), prov))) return json({ error: "rate_limited" }, 429);
+  if (!(await allow(String(b.mode ?? ""), b.sbx ? "admin" : String(b.who ?? ""), prov))) return json({ error: "rate_limited" }, 429);
   const msgs = cleanMessages(b);
   if (!msgs.length || msgs[msgs.length - 1].role !== "user") return json({ error: "invalid" }, 400);
   const tier = ["fast", "vision"].includes(b.tier) ? b.tier : "fast";

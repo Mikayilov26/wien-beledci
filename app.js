@@ -3,7 +3,7 @@
 const API = "https://trdtnccapajlvowdavlb.supabase.co/functions/v1/misir";
 const PEOPLE = ["Rauf", "Leyla", "Sədaqət"];
 const TZ = "Africa/Cairo";
-const VERSION = "2";
+const VERSION = "3";
 
 /* ---------- utils ---------- */
 const $ = s => document.querySelector(s);
@@ -194,18 +194,20 @@ async function api1(op, data) {
 }
 async function ai(o) {
   try { return await ai1(o); }
-  catch (e) { if (!transient(e) || o.__r) throw e; o.__r = true; toast("⏳ Bir az da gözləyin…"); await new Promise(r => setTimeout(r, 2000)); return await ai1(o); }
+  catch (e) { if (!transient(e) || o.__r || (o.signal && o.signal.aborted)) throw e; o.__r = true; toast("⏳ Bir az da gözləyin…"); await new Promise(r => setTimeout(r, 2000)); return await ai1(o); }
 }
 async function ai1(o) {
   const body = { k: S.code, u: S.u, as: ADMIN ? ME : undefined, op: "ai", mode: o.mode || "", who: ME || "", tier: o.tier || "fast", system: o.system, messages: o.messages || [{ role: "user", content: o.prompt }], image: o.image, max_tokens: o.max_tokens };
   const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 60000); let r;
+  if (o.signal) o.signal.addEventListener("abort", () => ctl.abort());
   try { r = await fetch(API, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body), signal: ctl.signal }); }
-  catch (e) { clearTimeout(tm); throw { code: e && e.name === "AbortError" ? "timeout" : "network" }; }
+  catch (e) { clearTimeout(tm); if (o.signal && o.signal.aborted) return ""; throw { code: e && e.name === "AbortError" ? "timeout" : "network" }; }
   if (!r.ok) { clearTimeout(tm); let j = null; try { j = await r.json(); } catch (e) {} throw { code: (j && j.error) || "http_" + r.status }; }
   let t = "";
   if (!r.body || !r.body.getReader) { t = await r.text(); o.onText && o.onText(t); clearTimeout(tm); return t; }
   const rd = r.body.getReader(), dec = new TextDecoder();
-  while (true) { const { value, done } = await rd.read(); if (done) break; t += dec.decode(value, { stream: true }); o.onText && o.onText(t); }
+  try { while (true) { const { value, done } = await rd.read(); if (done) break; t += dec.decode(value, { stream: true }); o.onText && o.onText(t); } }
+  catch (e) { if (!(o.signal && o.signal.aborted)) { clearTimeout(tm); throw { code: "network" }; } }
   clearTimeout(tm); return t;
 }
 function aiErr(e) {
@@ -440,22 +442,37 @@ const loading = t => `<div class="card mt"><span class="spin"></span> ${esc(t)}<
 $("#camIn").onchange = async e => { const f = e.target.files[0]; clearInputs(); if (f) identify(f); };
 async function identify(file) {
   useTrack("cam");
-  const thumb = await shrink(file, 900, 0.75), img = await shrink(file, 1280, 0.8);
-  showResult(`<img class="photo" src="${thumb}"><div id="idOut">${loading("Baxıram…")}</div>`);
+  // on screen: the original photo in full quality; to the AI: a lighter copy (1024 px is enough to recognise a landmark accurately)
+  const show = URL.createObjectURL(file);
+  showResult(`<img class="photo" src="${show}"><div id="idOut">${loading("Baxıram…")}</div>`);
+  const img = await shrink(file, 1024, 0.8);
+  let album = await shrink(file, 1280, 0.78); if (album.length > 185000) album = await shrink(file, 1000, 0.7);
   const near = (meHere() ? nearest(S.me, 8) : POI.filter(p => p.city === curCity()).map(p => ({ p }))).map(x => `${x.p.id}: ${x.p.name}`).join("; ");
+  const ctl = new AbortController(); let done = false, name = "", id = null, body = "";
+  const draw = () => { if (done || !$("#idOut")) return; $("#idOut").innerHTML = `<div class="ttl"><h2>${esc(name || "Baxıram…")}</h2></div><div class="story">${esc(body)}</div>${body ? "" : loading("Yazıram…")}`; };
   try {
-    const t = await ai({ mode: "identify", tier: "vision", image: b64(img), max_tokens: 900, prompt: `${CTX()}\nŞəkildə nə var? Misirdə çəkilib. Bu siyahıdakı yerlərdən biridirsə, onun id-sini yaz: ${near}.\nCavabın birinci sətri: ID: <id və ya yox>. İkinci sətri: AD: <yerin/əşyanın adı azərbaycanca>. Sonra 5–7 cümləlik maraqlı tarixçə/izah (dəqiq faktlar, uydurma yoxdur; əmin deyilsənsə de). Sonda “İpucu:” ilə bir praktik məsləhət.` });
-    const id = (t.match(/ID:\s*([a-z0-9-]+)/i) || [])[1], name = (t.match(/AD:\s*(.+)/i) || [])[1];
+    const t = await ai({ mode: "identify", tier: "vision", image: b64(img), max_tokens: 900, signal: ctl.signal,
+      prompt: `${CTX()}\nŞəkildə nə var? Misirdə çəkilib. Diqqətlə bax və yalnız əmin olduğun şeyi yaz. Bu siyahıdakı yerlərdən biridirsə, onun id-sini yaz: ${near}.\nCavabın birinci sətri: ID: <id və ya yox>. İkinci sətri: AD: <yerin/əşyanın adı azərbaycanca>. Sonra 5–6 cümləlik maraqlı tarixçə/izah (yalnız dəqiq faktlar, uydurma yoxdur; əmin deyilsənsə açıq de). Sonda “İpucu:” ilə bir praktik məsləhət.`,
+      onText: t => {
+        if (done) return;
+        const m = t.match(/ID:\s*([a-z0-9-]+)\s*\n/i); if (m) id = m[1];
+        const n = t.match(/AD:\s*(.+)\n/i); if (n) name = n[1].trim();
+        // a known landmark: show the checked, hand-written story at once, and stop waiting for the AI
+        if (id && byId[id] && STORIES[id]) { done = true; try { ctl.abort(); } catch (e) {} renderStory(byId[id], show, album); return; }
+        if (n) { body = t.slice(t.indexOf(n[0]) + n[0].length).trim(); draw(); }
+      } });
+    if (done) return;
+    const m = t.match(/ID:\s*([a-z0-9-]+)/i); id = m ? m[1] : id; const n = t.match(/AD:\s*(.+)/i); name = n ? n[1].trim() : name;
     const p = id && byId[id];
-    if (p && STORIES[p.id]) return renderStory(p, thumb);
-    const body = t.replace(/^.*ID:.*\n?/im, "").replace(/^.*AD:.*\n?/im, "").trim();
-    $("#idOut").innerHTML = `<div class="ttl"><h2>${esc(name || "Nə tapdım")}</h2><button class="btn s" id="spk">🔊</button></div><div class="story">${esc(body)}</div>${askBox()}`;
+    if (p && STORIES[p.id]) return renderStory(p, show, album);
+    body = t.replace(/^.*ID:.*\n?/im, "").replace(/^.*AD:.*\n?/im, "").trim();
+    $("#idOut").innerHTML = `<div class="ttl"><h2>${esc(name || "Nə tapdım")}</h2><button class="btn s" id="spk">🔊 Dinlə</button></div><div class="story">${esc(body)}</div>${askBox()}`;
     $("#spk").onclick = () => speak(body, "az"); bindAsk(name || "bu yer", body);
     if (p) $("#idOut").insertAdjacentHTML("beforeend", `<button class="btn wide mt" id="idMap">🗺 Xəritədə göstər</button>`), $("#idMap").onclick = () => { goView("map"); setTimeout(() => selectPoi(p.id, true), 300); };
-    addPhoto(thumb, name || "", p ? p.id : "");
-  } catch (err) { $("#idOut").innerHTML = `<div class="card mt">${esc(aiErr(err))}</div>`; }
+    addPhoto(album, name || "", p ? p.id : "");
+  } catch (err) { if (done) return; $("#idOut").innerHTML = `<div class="card mt">${esc(aiErr(err))}</div>`; }
 }
-function renderStory(p, img) {
+function renderStory(p, img, album) {
   const s = STORIES[p.id];
   showResult(`${img ? `<img class="photo" src="${img}">` : ""}<div class="ttl"><h2>${esc(p.name)}</h2><button class="btn s" id="spk">🔊 Dinlə</button></div>
    <div class="story">${esc(s.s)}</div>${s.f ? `<ul class="facts">${s.f.map(f => `<li>${esc(f)}</li>`).join("")}</ul>` : ""}${s.t ? `<div class="tip mt">💡 ${esc(s.t)}</div>` : ""}
@@ -464,7 +481,7 @@ function renderStory(p, img) {
   $("#spk").onclick = () => speak(s.s + " " + (s.f || []).join(". "), "az");
   $("#stMap").onclick = () => { closeResult(); goView("map"); setTimeout(() => selectPoi(p.id, true), 300); };
   bindAsk(p.name, s.s); useTrack("story");
-  if (img) addPhoto(img, p.name, p.id);
+  if (album) addPhoto(album, p.name, p.id);
 }
 function tellAbout(p) { if (!p) return; if (STORIES[p.id]) return renderStory(p); showResult(`<div class="ttl"><h2>${esc(p.name)}</h2></div><div id="idOut">${loading("Hazırlayıram…")}</div>`);
   let out = ""; ai({ mode: "story", prompt: `${CTX()}\n"${p.name}" (${p.d}) haqqında 5–6 cümləlik maraqlı, dəqiq hekayə yaz. Sonda “İpucu:” ilə bir praktik məsləhət.`, onText: t => { out = t; $("#idOut").innerHTML = `<div class="story">${esc(t)}</div>`; } })
@@ -486,7 +503,7 @@ function bindAsk(topic, story) {
 $("#bargIn").onchange = async e => { const f = e.target.files[0]; clearInputs(); if (f) bargain(f); };
 async function bargain(file) {
   useTrack("barg");
-  const thumb = await shrink(file, 900, 0.75), img = await shrink(file, 1024, 0.8);
+  const thumb = URL.createObjectURL(file), img = await shrink(file, 1024, 0.8);
   showResult(`<img class="photo" src="${thumb}"><div class="row mt"><input class="inp grow" id="bgAsk" inputmode="decimal" placeholder="Satıcının dediyi qiymət (EGP)"><button class="btn pri" id="bgGo">Yoxla</button></div><div id="bgOut"></div>`);
   const run = async () => {
     const said = toNum($("#bgAsk").value); $("#bgOut").innerHTML = loading("Qiyməti qiymətləndirirəm…");
@@ -500,7 +517,7 @@ async function bargain(file) {
 
 /* ---------- 🍽 menu ---------- */
 $("#menuIn").onchange = async e => { const f = e.target.files[0]; clearInputs(); if (!f) return; useTrack("menu");
-  const img = await shrink(f, 1400, 0.8); showResult(`<img class="photo" src="${img}"><div id="mnOut">${loading("Oxuyuram…")}</div>`);
+  const img = await shrink(f, 1600, 0.82); showResult(`<img class="photo" src="${URL.createObjectURL(f)}"><div id="mnOut">${loading("Oxuyuram…")}</div>`);
   try { await ai({ mode: "menu", tier: "vision", image: b64(img), max_tokens: 1400, prompt: `${CTX()}\nBu menyunu azərbaycancaya tərcümə et. Hər yemək üçün: ad (orijinal + tərcümə), qısa izah, qiymət. Donuz əti varsa 🐷 qoy, acıdırsa 🌶. Sonda 2–3 yerli yemək tövsiyə et. Markdown yox.`, onText: t => $("#mnOut").innerHTML = `<div class="card mt story" style="font-size:15.5px">${esc(t)}</div>` }); }
   catch (err) { $("#mnOut").innerHTML = `<div class="card mt">${esc(aiErr(err))}</div>`; } };
 
