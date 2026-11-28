@@ -3,7 +3,7 @@
 const API = "https://trdtnccapajlvowdavlb.supabase.co/functions/v1/misir";
 const PEOPLE = ["Rauf", "Leyla", "Sədaqət"];
 const TZ = "Africa/Cairo";
-const VERSION = "3";
+const VERSION = "4";
 
 /* ---------- utils ---------- */
 const $ = s => document.querySelector(s);
@@ -197,7 +197,7 @@ async function ai(o) {
   catch (e) { if (!transient(e) || o.__r || (o.signal && o.signal.aborted)) throw e; o.__r = true; toast("⏳ Bir az da gözləyin…"); await new Promise(r => setTimeout(r, 2000)); return await ai1(o); }
 }
 async function ai1(o) {
-  const body = { k: S.code, u: S.u, as: ADMIN ? ME : undefined, op: "ai", mode: o.mode || "", who: ME || "", tier: o.tier || "fast", system: o.system, messages: o.messages || [{ role: "user", content: o.prompt }], image: o.image, max_tokens: o.max_tokens };
+  const body = { k: S.code, u: S.u, as: ADMIN ? ME : undefined, op: "ai", mode: o.mode || "", who: ME || "", tier: o.tier || "fast", system: o.system, messages: o.messages || [{ role: "user", content: o.prompt }], image: o.image, max_tokens: o.max_tokens, think: o.think };
   const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 60000); let r;
   if (o.signal) o.signal.addEventListener("abort", () => ctl.abort());
   try { r = await fetch(API, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body), signal: ctl.signal }); }
@@ -440,37 +440,48 @@ const loading = t => `<div class="card mt"><span class="spin"></span> ${esc(t)}<
 
 /* ---------- 📷 what is this? ---------- */
 $("#camIn").onchange = async e => { const f = e.target.files[0]; clearInputs(); if (f) identify(f); };
+let idSeq = 0;
 async function identify(file) {
   useTrack("cam");
-  // on screen: the original photo in full quality; to the AI: a lighter copy (1024 px is enough to recognise a landmark accurately)
+  const my = ++idSeq, alive = () => my === idSeq && !$("#result").hidden;
+  // on screen: the original photo in full quality
   const show = URL.createObjectURL(file);
-  showResult(`<img class="photo" src="${show}"><div id="idOut">${loading("Baxıram…")}</div>`);
-  const img = await shrink(file, 1024, 0.8);
-  let album = await shrink(file, 1280, 0.78); if (album.length > 185000) album = await shrink(file, 1000, 0.7);
-  const near = (meHere() ? nearest(S.me, 8) : POI.filter(p => p.city === curCity()).map(p => ({ p }))).map(x => `${x.p.id}: ${x.p.name}`).join("; ");
-  const ctl = new AbortController(); let done = false, name = "", id = null, body = "";
-  const draw = () => { if (done || !$("#idOut")) return; $("#idOut").innerHTML = `<div class="ttl"><h2>${esc(name || "Baxıram…")}</h2></div><div class="story">${esc(body)}</div>${body ? "" : loading("Yazıram…")}`; };
+  showResult(`<img class="photo" src="${show}"><div id="idOut">${loading("Tanıyıram…")}</div>`);
+  const nearList = meHere() ? nearest(S.me, 8).map(x => x.p) : POI.filter(p => p.city === curCity());
+  const close = meHere() ? nearest(S.me, 1, p => !!STORIES[p.id])[0] : null;
+  const near = nearList.map(p => `${p.id}: ${p.name}`).join("; ") + (close && close.d < 400 ? `. GPS-ə görə ən yaxın yer: ${close.p.id}` : "");
+  const small = await shrink(file, 640, 0.72), img = await shrink(file, 1024, 0.8);
+  const ctl = new AbortController(); let done = false, shown = null, name = "", body = "", album = null;
+  const albumCopy = async () => { if (!album) { album = await shrink(file, 1280, 0.78); if (album.length > 185000) album = await shrink(file, 1000, 0.7); } return album; };
+  const showStory = async id => { shown = id; renderStory(byId[id], show, null); };
+  // 1) fast step (~1–2 s): a quick model only names the place → if it is a known landmark, the checked story opens at once
+  ai({ mode: "identify-q", tier: "fast", think: "minimal", image: b64(small), max_tokens: 40,
+    prompt: `Misirdə çəkilmiş şəkil. Bu siyahıdakı yerlərdən biridirsə id-sini yaz, əmin deyilsənsə "yox" yaz: ${near}.\nYalnız iki sətir: ID: <id və ya yox>\nAD: <adı azərbaycanca>` })
+    .then(t => { const m = t.match(/ID:\s*([a-z0-9-]+)/i); if (!done && !shown && m && STORIES[m[1]] && alive()) showStory(m[1]); }).catch(() => {});
+  // 2) accurate step: the strong model checks the photo and writes the story (streamed as it is written)
+  const draw = () => { if (!alive() || !$("#idOut")) return; $("#idOut").innerHTML = `<div class="ttl"><h2>${esc(name || "Tanıyıram…")}</h2></div><div class="story">${esc(body)}</div>${body ? "" : loading("Yazıram…")}`; };
   try {
-    const t = await ai({ mode: "identify", tier: "vision", image: b64(img), max_tokens: 900, signal: ctl.signal,
-      prompt: `${CTX()}\nŞəkildə nə var? Misirdə çəkilib. Diqqətlə bax və yalnız əmin olduğun şeyi yaz. Bu siyahıdakı yerlərdən biridirsə, onun id-sini yaz: ${near}.\nCavabın birinci sətri: ID: <id və ya yox>. İkinci sətri: AD: <yerin/əşyanın adı azərbaycanca>. Sonra 5–6 cümləlik maraqlı tarixçə/izah (yalnız dəqiq faktlar, uydurma yoxdur; əmin deyilsənsə açıq de). Sonda “İpucu:” ilə bir praktik məsləhət.`,
+    const t = await ai({ mode: "identify", tier: "vision", image: b64(img), max_tokens: 800, signal: ctl.signal,
+      prompt: `${CTX()}\nŞəkildə nə var? Misirdə çəkilib. Diqqətlə bax və yalnız əmin olduğun şeyi yaz. Bu siyahıdakı yerlərdən biridirsə, onun id-sini yaz: ${near}.\nCavabın birinci sətri: ID: <id və ya yox>. İkinci sətri: AD: <yerin/əşyanın adı azərbaycanca>. Sonra 4–5 cümləlik maraqlı tarixçə/izah (yalnız dəqiq faktlar, uydurma yoxdur; əmin deyilsənsə açıq de). Sonda “İpucu:” ilə bir praktik məsləhət.`,
       onText: t => {
-        if (done) return;
-        const m = t.match(/ID:\s*([a-z0-9-]+)\s*\n/i); if (m) id = m[1];
+        if (done || !alive()) return;
+        const m = t.match(/ID:\s*([a-z0-9-]+)\s*\n/i), id = m && m[1];
         const n = t.match(/AD:\s*(.+)\n/i); if (n) name = n[1].trim();
-        // a known landmark: show the checked, hand-written story at once, and stop waiting for the AI
-        if (id && byId[id] && STORIES[id]) { done = true; try { ctl.abort(); } catch (e) {} renderStory(byId[id], show, album); return; }
-        if (n) { body = t.slice(t.indexOf(n[0]) + n[0].length).trim(); draw(); }
+        if (id && STORIES[id]) { done = true; try { ctl.abort(); } catch (e) {} if (shown !== id) showStory(id); albumCopy().then(a => addPhoto(a, byId[id].name, id)); return; }
+        if (n) { body = t.slice(t.indexOf(n[0]) + n[0].length).trim(); if (body.length > 20 || !shown) { shown = null; draw(); } }
       } });
-    if (done) return;
-    const m = t.match(/ID:\s*([a-z0-9-]+)/i); id = m ? m[1] : id; const n = t.match(/AD:\s*(.+)/i); name = n ? n[1].trim() : name;
+    if (done || !alive()) return;
+    const m = t.match(/ID:\s*([a-z0-9-]+)/i), id = m ? m[1] : null; const n = t.match(/AD:\s*(.+)/i); name = n ? n[1].trim() : name;
     const p = id && byId[id];
-    if (p && STORIES[p.id]) return renderStory(p, show, album);
+    if (p && STORIES[p.id]) { if (shown !== p.id) showStory(p.id); albumCopy().then(a => addPhoto(a, p.name, p.id)); return; }
+    done = true;
     body = t.replace(/^.*ID:.*\n?/im, "").replace(/^.*AD:.*\n?/im, "").trim();
+    if (!$("#idOut")) showResult(`<img class="photo" src="${show}"><div id="idOut"></div>`);
     $("#idOut").innerHTML = `<div class="ttl"><h2>${esc(name || "Nə tapdım")}</h2><button class="btn s" id="spk">🔊 Dinlə</button></div><div class="story">${esc(body)}</div>${askBox()}`;
     $("#spk").onclick = () => speak(body, "az"); bindAsk(name || "bu yer", body);
     if (p) $("#idOut").insertAdjacentHTML("beforeend", `<button class="btn wide mt" id="idMap">🗺 Xəritədə göstər</button>`), $("#idMap").onclick = () => { goView("map"); setTimeout(() => selectPoi(p.id, true), 300); };
-    addPhoto(album, name || "", p ? p.id : "");
-  } catch (err) { if (done) return; $("#idOut").innerHTML = `<div class="card mt">${esc(aiErr(err))}</div>`; }
+    albumCopy().then(a => addPhoto(a, name || "", p ? p.id : ""));
+  } catch (err) { if (done || shown || !alive()) return; $("#idOut").innerHTML = `<div class="card mt">${esc(aiErr(err))}</div>`; }
 }
 function renderStory(p, img, album) {
   const s = STORIES[p.id];

@@ -413,9 +413,10 @@ async function aiText(b: any): Promise<Response> {
   const maxTok = Math.min(Number(b.max_tokens) || 900, 1600);
   const image = typeof b.image === "string" && b.image.length < 3_000_000 ? b.image : null;
   const system = typeof b.system === "string" ? b.system.slice(0, 8000) : undefined;
+  const think = b.think === "minimal" ? "minimal" : "low"; // "minimal" = answer at once (short recognition step)
   return prov === "claude"
     ? claudeStream(M.claude?.[tier] || "claude-haiku-5-5", msgs, image, system, maxTok)
-    : geminiStream(M.gemini?.[tier] || "gemini-3.8-flash", msgs, image, system, maxTok);
+    : geminiStream(M.gemini?.[tier] || "gemini-3.8-flash", msgs, image, system, maxTok, think);
 }
 const textStream = (gen: (push: (t: string) => void) => Promise<void>) => {
   const enc = new TextEncoder();
@@ -438,14 +439,15 @@ async function claudeStream(model: string, msgs: any[], image: string | null, sy
   return textStream((push) => sseLines(r.body!, (ev) => { if (ev.type === "content_block_delta" && ev.delta?.type === "text_delta") push(ev.delta.text); }));
 }
 const gemChain = (m: string) => m === "gemini-3.1-flash-lite" ? [m, "gemini-3.8-flash"] : [m, "gemini-3.1-flash-lite"];
-async function geminiStream(model: string, msgs: any[], image: string | null, system: string | undefined, maxTok: number) {
+async function geminiStream(model: string, msgs: any[], image: string | null, system: string | undefined, maxTok: number, think = "low") {
   const contents = msgs.map((m, i) => { const parts: any[] = []; if (image && i === msgs.length - 1) parts.push({ inline_data: { mime_type: "image/jpeg", data: image } }); parts.push({ text: m.content }); return { role: m.role === "assistant" ? "model" : "user", parts }; });
-  const body: any = { contents, generationConfig: { maxOutputTokens: maxTok + 1500, thinkingConfig: { thinkingLevel: "low" } } };
+  const body: any = { contents, generationConfig: { maxOutputTokens: maxTok + 1500, thinkingConfig: { thinkingLevel: think } } };
   if (system) body.systemInstruction = { parts: [{ text: system }] };
   let r: Response | null = null;
   for (const m of gemChain(model)) {
     try { r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:streamGenerateContent?alt=sse`, { method: "POST", headers: { "x-goog-api-key": keys().gemini, "content-type": "application/json" }, body: JSON.stringify(body), signal: AbortSignal.timeout(25000) }); }
     catch { r = null; continue; }
+    if (r.status === 400 && think !== "low") { body.generationConfig.thinkingConfig.thinkingLevel = "low"; think = "low"; r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:streamGenerateContent?alt=sse`, { method: "POST", headers: { "x-goog-api-key": keys().gemini, "content-type": "application/json" }, body: JSON.stringify(body), signal: AbortSignal.timeout(25000) }).catch(() => null) as any; if (!r) continue; }
     if (r.ok || ![429, 500, 503].includes(r.status)) break;
   }
   if (!r) { await logErr("ai", "", "timeout"); return json({ error: "upstream", detail: "timeout" }, 502); }
