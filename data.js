@@ -1,5 +1,5 @@
 /* Misir Bələdçi — static data: places, plan, phrases, stories, info. (Plan can be updated live from the server: kv "plan".) */
-const TRIP = { start: "2026-11-27", end: "2026-12-04", cairoUntil: "2026-11-30T09:00:00+02:00" };
+const TRIP = { start: "2026-11-27", end: "2026-12-04", cairoUntil: "2026-11-29T06:00:00+02:00" };
 const HOTELS = {
   cairo: { id: "hotel-cairo", name: "Pyramisa Suites Hotel", lat: 30.03783, lng: 31.21808, addr: "60 Giza St, Dokki, Giza", ar: "فندق بيراميزا سويتس، ٦٠ شارع الجيزة، الدقي", phone: "+20 2 33368000", ci: "15:00-dan", co: "12:00-dək", pid: "ChIJqekwsypHWBQRCTjcjdRb1bw", note: "Nil sahilində, Dokki. Hava limanına ~40–60 dəq, piramidalara ~35–45 dəq (tıxacdan asılı)." },
   sharm: { id: "hotel-sharm", name: "Rixos Premium Seagate", lat: 28.03819, lng: 34.43131, addr: "Nabq Bay, Sharm El Sheikh", ar: "فندق ريكسوس بريميوم سي جيت، خليج نبق، شرم الشيخ", phone: "+20 69 3710130", ci: "14:00-dan", co: "12:00-dək", pid: "ChIJa7_mBzpMUxQRwkfYrPzVG_4", note: "Ultra all-inclusive. Hava limanına ~10–15 dəq. Ekskursiyaları oteldəki tur masasından və ya etibarlı agentlikdən sifariş edin." },
@@ -109,7 +109,7 @@ const byId = Object.fromEntries(POI.map(p => [p.id, p]));
 Object.values(HOTELS).forEach(h => { byId[h.id] = Object.assign({ cat: "hotel", city: h.id === "hotel-cairo" ? "cairo" : "sharm", d: h.addr }, h); });
 
 // ---------- the plan (gəzinti əsasdır). item: t = time, n = what, x = details, p = place id, k = key moment (fixed time), opt = optional ----------
-const PLAN0 = { v: 4, days: [
+const PLAN0 = { v: 5, cairoUntil: "2026-11-29T06:00:00+02:00", days: [
  { d: "2026-11-27", city: "cairo", t: "27 noyabr", w: "Cümə", title: "Yola düşmə və Qahirəyə gəliş", brief: "07:30", tip: "Ciddədə 2 saat 25 dəq tranzit — tranzit zonasından çıxmayın. Viza üçün nağd dollar hazır saxlayın.", items: [
   { t: "11:00", tl: "13:00", n: "Bakı → Ciddə uçuşu", x: "Heydər Əliyev aeroportu, Bakı vaxtı ilə 13:00. Ciddəyə yerli vaxtla 16:35-də enirsiniz.", k: 1 },
   { t: "15:35", tl: "16:35", n: "Ciddədə tranzit (2 s 25 dəq)", x: "Saatlar Ciddə vaxtıdır. Pasport nəzarətindən keçmədən tranzit zonasında qalın. Növbəti uçuş 19:00-da.", k: 1 },
@@ -129,35 +129,21 @@ const PLAN0 = { v: 4, days: [
   { t: "18:30", n: "Muzeydən otelə (Uber ~40 dəq)", x: "Axşam tıxac ola bilər.", p: "hotel-cairo" },
   { t: "19:30", n: "Şam yeməyi və istirahət", x: "Yorğun gün olacaq. Oteldə və ya yaxında. Dadmaq üçün: Zööba (Zamalek, ~10 dəq taksi).", p: "zooba", opt: 1 },
  ]},
- { d: "2026-11-29", city: "cairo", t: "29 noyabr", w: "Bazar", title: "İslam Qahirəsi, bazar və Nil", brief: "07:30", tip: "Məscidlər üçün qadınlar baş örtüyü və uzun qol geyinsin. Sabah səhər 06:00-da hava limanına çıxış — çamadanları axşamdan yığın.", items: [
-  { t: "08:00", n: "Səhər yeməyi", x: "", p: "hotel-cairo" },
-  { t: "09:00", n: "Səlahəddin qalası və Məhəmməd Əli məscidi", x: "Otel → qala Uber ~25 dəq. Qalanın terrasından bütün Qahirə görünür. Məscidə girəndə ayaqqabı çıxarılır.", p: "citadel", k: 1 },
-  { t: "11:30", n: "Əl-Əzhər məscidi", x: "Qaladan taksi ~10 dəq. Dünyanın ən qədim universitet-məscidlərindən.", p: "alazhar" },
-  { t: "12:15", n: "Xan əl-Xəlili bazarı", x: "Fənər, ətir, ədviyyat, suvenir. Qiymətin yarısından başlayın — bazarlıq normaldır. Çanta və telefonu önünüzdə saxlayın.", p: "khan" },
-  { t: "13:30", n: "Əl-Müizz küçəsi və nahar", x: "Orta əsr məscid və mədrəsələr küçəsi. Nahar: Zeeyara (küçənin üstündə dam restoranı) və ya bazarın içindəki Nəcib Məhfuz kafesi. Əl-Fişavidə çay içsəniz, qiyməti əvvəlcə soruşun.", p: "zeeyara" },
-  { t: "15:30", n: "Otelə qayıdış və istirahət", x: "Bazar → otel Uber ~30 dəq.", p: "hotel-cairo" },
-  { t: "16:15", n: "Gün batımında felukka (Nil)", x: "Gün ~16:55-də batır. Garden City/Dokki sahilində felukka sahibləri olur; 1 saat üçün qiyməti minməzdən əvvəl razılaşdırın (qayıq başına).", p: "felucca", k: 1 },
-  { t: "17:45", n: "Qahirə qülləsi — gecə mənzərəsi", x: "Felukkadan taksi ~10 dəq. Axşam növbə ola bilər.", p: "cairotower", opt: 1 },
-  { t: "19:30", n: "Nil üzərində şam yeməyi — Nile Maxim", x: "Musiqi və şou ilə 2 saatlıq kruiz, Zamalekdən. Əvvəlcədən rezerv edin. Sonra otelə ~15 dəq.", p: "nilemaxim", k: 1 },
-  { t: "22:00", n: "Otel, çamadanlar", x: "Sabah 05:30 qalxırıq, 06:00 çıxış. Resepsiyadan “səhər yeməyi qutusu” (breakfast box) istəyin.", p: "hotel-cairo" },
- ]},
- { d: "2026-11-30", city: "sharm", t: "30 noyabr", w: "Bazar ertəsi", title: "Şarm-əl-Şeyxə uçuş", brief: "05:15", tip: "Daxili uçuş — 2 saat əvvəl hava limanında olun. Şarmda Uber adətən işləmir: oteldən taksi və ya transfer.", items: [
-  { t: "05:30", n: "Qalxma, check-out", x: "Otaq kartlarını qaytarın, breakfast box götürün.", p: "hotel-cairo" },
-  { t: "06:00", n: "Otel → Qahirə hava limanı (Uber ~40 dəq)", x: "Səhər tezdən yollar boş olur.", p: "cai", k: 1 },
-  { t: "09:05", n: "Qahirə → Şarm-əl-Şeyx uçuşu", x: "Şarma 10:05-də enirsiniz.", p: "cai", k: 1 },
-  { t: "10:30", n: "Hava limanı → Rixos Premium Seagate (~15 dəq)", x: "Oteldən transfer və ya hava limanı taksisi — qiyməti minməzdən əvvəl razılaşdırın.", p: "hotel-sharm" },
-  { t: "11:00", n: "Otel: çantalar, çimərlik, nahar", x: "Rəsmi check-in 14:00-dandır, amma ultra all-inclusive xidmətlərdən dərhal istifadə etmək olur. Otelin rifində snorkel üçün rif ayaqqabısı geyinin.", p: "hotel-sharm" },
-  { t: "15:00", n: "Tur masası: səfərləri sifariş edin", x: "Sabahkı Ras Məhəmməd qayıq səfərini və 3 dekabr səhra safarisini bu gün rezerv edin. “✨ Səfərlər” bölməsində müqayisə edin.", p: "hotel-sharm", k: 1 },
+ { d: "2026-11-29", city: "sharm", t: "29 noyabr", w: "Bazar", title: "Şarm-əl-Şeyxə gəliş və istirahət", brief: "07:30", tip: "Bu gün yorğunluq günüdür: dincəlin, otelin rifində snorkel edin. Səfərləri (Ras Məhəmməd, səhra) bu gün tur masasından sifariş edin.", items: [
+  { t: "09:30", n: "Şarm-əl-Şeyxə gəliş", x: "Qahirədən uçuş. Hava limanından otelə ~15 dəq.", p: "ssh", k: 1 },
+  { t: "10:30", n: "Rixos Premium Seagate: çantalar, çimərlik, nahar", x: "Rəsmi check-in 14:00-dandır, amma ultra all-inclusive xidmətlərdən dərhal istifadə etmək olur. Otelin rifində snorkel üçün rif ayaqqabısı geyinin.", p: "hotel-sharm" },
+  { t: "15:00", n: "Tur masası: səfərləri sifariş edin", x: "Sabahkı Ras Məhəmməd qayıq səfərini və 2 dekabr səhra safarisini bu gün rezerv edin. “🐠 Şarm səfərləri” bölməsində müqayisə edin, saatları “📅 Biletlər”ə yazın — xatırladacağam.", p: "hotel-sharm", k: 1 },
+  { t: "16:30", n: "Gün batımı çimərlikdə", x: "Şarmda gün ~16:50-də batır.", p: "hotel-sharm" },
   { t: "19:30", n: "SOHO Square — rəqs edən fəvvarələr", x: "Oteldən taksi ~15 dəq. Fəvvarə şousu axşamlar olur; kafe, buz meydançası, mağazalar.", p: "soho", opt: 1 },
  ]},
- { d: "2026-12-01", city: "sharm", t: "1 dekabr", w: "Çərşənbə axşamı", title: "Ras Məhəmməd — dəniz günü", brief: "06:30", tip: "Günəş kremi (rifə zərərsiz), dəsmal, pasport surəti götürün. Mərcanlara toxunmayın.", items: [
+ { d: "2026-11-30", city: "sharm", t: "30 noyabr", w: "Bazar ertəsi", title: "Ras Məhəmməd — dəniz günü", brief: "06:30", tip: "Günəş kremi (rifə zərərsiz), dəsmal, pasport surəti götürün. Mərcanlara toxunmayın.", items: [
   { t: "07:00", n: "Səhər yeməyi", x: "", p: "hotel-sharm" },
-  { t: "07:30", n: "Transfer → marina (tur şirkəti götürür)", x: "Dəqiq vaxtı tur masası deyəcək — “📅 Rezervlər”ə əlavə edin ki, xatırladım.", p: "hotel-sharm", k: 1 },
+  { t: "07:30", n: "Transfer → marina (tur şirkəti götürür)", x: "Dəqiq vaxtı tur masası deyəcək — “📅 Biletlər”ə əlavə edin ki, xatırladım.", p: "hotel-sharm", k: 1 },
   { t: "09:00", n: "Ras Məhəmməd: 2–3 snorkel dayanacağı", x: "Qayıqda nahar daxildir. Üzə bilməyənlər üçün xilasedici jilet istəyin. Ağ ada (White Island) dayanacağı ola bilər.", p: "rasmohammed", k: 1 },
   { t: "16:00", n: "Otelə qayıdış, spa / hamam", x: "", p: "hotel-sharm" },
   { t: "19:30", n: "Oteldə à la carte şam yeməyi", x: "Rixos restoranlarında yer üçün əvvəlcədən yazılmaq lazım ola bilər — resepsiyada soruşun.", p: "hotel-sharm", opt: 1 },
  ]},
- { d: "2026-12-02", city: "sharm", t: "2 dekabr", w: "Çərşənbə", title: "Şarm şəhəri: məscid, kafedral, köhnə bazar", brief: "08:00", tip: "Məscid üçün qadınlara abaya girişdə verilir. Bazar axşam canlanır.", items: [
+ { d: "2026-12-01", city: "sharm", t: "1 dekabr", w: "Çərşənbə axşamı", title: "Şarm şəhəri: məscid, kafedral, köhnə bazar", brief: "08:00", tip: "Məscid üçün qadınlara abaya girişdə verilir. Bazar axşam canlanır.", items: [
   { t: "08:30", n: "Səhər: çimərlik və hovuz", x: "", p: "hotel-sharm" },
   { t: "15:30", n: "Otel → Səmavi kafedral (taksi ~30 dəq)", x: "İçi əl ilə çəkilmiş rəsmlərlə doludur.", p: "cathedral", k: 1 },
   { t: "16:30", n: "Əs-Səhabə məscidi", x: "Gün batımı və işıqlar yananda ən gözəldir.", p: "sahaba", k: 1 },
@@ -165,11 +151,17 @@ const PLAN0 = { v: 4, days: [
   { t: "19:00", n: "Şam yeməyi: Sobhy Kaber (Səhabə mənzərəli dam)", x: "Köhnə bazarda, sərfəli Misir qrili. Alternativ: El Hossieny (qril) və ya gün batımı üçün Farsha kafesi (növbə uzun olur).", p: "sobhy", opt: 1 },
   { t: "21:00", n: "Otelə qayıdış (taksi ~30 dəq)", x: "", p: "hotel-sharm" },
  ]},
- { d: "2026-12-03", city: "sharm", t: "3 dekabr", w: "Cümə axşamı", title: "Səhra safarisi və bədəvi şam yeməyi", brief: "08:00", tip: "Səhrada axşam sərin olur — nazik gödəkçə götürün. Sabah 07:45-də hava limanına çıxış: çamadanları bu axşam yığın.", items: [
-  { t: "08:30", n: "Səhər: istirahət, çimərlik, spa", x: "Son tam dəniz günü.", p: "hotel-sharm" },
+ { d: "2026-12-02", city: "sharm", t: "2 dekabr", w: "Çərşənbə", title: "Səhra safarisi və bədəvi şam yeməyi", brief: "08:00", tip: "Səhrada axşam sərin olur — nazik gödəkçə, şərf və gün eynəyi götürün.", items: [
+  { t: "08:30", n: "Səhər: istirahət, çimərlik, spa", x: "", p: "hotel-sharm" },
   { t: "14:30", n: "Səhra safarisi (kvadrosikl / dəvə)", x: "Tur şirkəti oteldən götürür. Gün batımını səhrada izləyin.", p: "nabq", k: 1 },
   { t: "17:00", n: "Bədəvi düşərgəsi: çay, çörək, şam yeməyi", x: "Çox vaxt ulduz müşahidəsi də olur.", p: "nabq" },
-  { t: "20:30", n: "Otelə qayıdış və çamadanlar", x: "Sabah 07:15 səhər yeməyi, 07:45 çıxış.", p: "hotel-sharm" },
+  { t: "20:30", n: "Otelə qayıdış", x: "", p: "hotel-sharm" },
+ ]},
+ { d: "2026-12-03", city: "sharm", t: "3 dekabr", w: "Cümə axşamı", title: "Sərbəst gün: Tiran və ya istirahət, axşam Naama Bay", brief: "08:00", tip: "Sabah 07:45-də hava limanına çıxış: çamadanları bu axşam yığın.", items: [
+  { t: "08:30", n: "Seçim: Tiran rifləri qayıq səfəri və ya şüşə dibli qayıq", x: "Dənizi bir daha görmək istəyənlər üçün. İstəməyənlər — otelin çimərliyi və spa.", p: "tiran", opt: 1 },
+  { t: "17:00", n: "Naama Bay sahil yolu", x: "Şarmın mərkəzi: dəniz kənarı gəzinti, kafelər, suvenir.", p: "naama" },
+  { t: "19:00", n: "Şam yeməyi: Mahony (dəniz məhsulları)", x: "Naama Bay-də çox bəyənilən balıq restoranı. Alternativ: El Masrien (Misir mətbəxi).", p: "mahony", opt: 1 },
+  { t: "21:00", n: "Otel, çamadanlar", x: "Sabah 07:00 səhər yeməyi, 07:45 çıxış.", p: "hotel-sharm" },
  ]},
  { d: "2026-12-04", city: "sharm", t: "4 dekabr", w: "Cümə", title: "Misirlə vidalaşma → İstanbul", brief: "06:30", tip: "Beynəlxalq uçuş: ən gec 2,5 saat əvvəl hava limanında olun.", items: [
   { t: "07:00", n: "Səhər yeməyi və check-out", x: "", p: "hotel-sharm" },
@@ -282,7 +274,7 @@ const INFO_HTML = `<div class="info">
 <div class="card"><h3>🛂 Viza və uçuşlar</h3><ul>
 <li>Azərbaycan vətəndaşlarına <b>vizanı hava limanında</b> verirlər: pasport nəzarətindən əvvəl bank köşkündən viza markası alınır (adətən 25 $). <b>Nağd dollar</b> saxlayın. Pasport ən azı 6 ay etibarlı olmalıdır.</li>
 <li>27 noy: Bakı 13:00 → Ciddə 16:35 · Ciddə 19:00 → Qahirə 20:30. Ciddədə tranzit zonasından çıxmayın.</li>
-<li>30 noy: Qahirə 09:05 → Şarm 10:05 (daxili uçuş).</li>
+<li>29 noy: Qahirə → Şarm (daxili uçuş).</li>
 <li>4 dek: Şarm 10:50 → İstanbul (SAW) 14:35.</li>
 <li>Saat: <b>Misir = Bakı − 2 saat</b>. Telefon özü dəyişəcək.</li></ul></div>
 <div class="card"><h3>💵 Pul və bahşiş</h3><ul>

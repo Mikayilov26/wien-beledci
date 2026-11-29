@@ -3,7 +3,7 @@
 const API = "https://trdtnccapajlvowdavlb.supabase.co/functions/v1/misir";
 const PEOPLE = ["Rauf", "Leyla", "Sədaqət"];
 const TZ = "Africa/Cairo";
-const VERSION = "4";
+const VERSION = "5";
 
 /* ---------- utils ---------- */
 const $ = s => document.querySelector(s);
@@ -59,7 +59,7 @@ const S = {
 if (S.me) S.me.src = "old";
 let ME = LS.get("who", null), ADMIN = LS.get("admin", false);
 const PLAN = () => (S.plan && S.plan.days && S.plan.v >= PLAN0.v ? S.plan : PLAN0);
-const curCity = () => (Date.now() < Date.parse(TRIP.cairoUntil) ? "cairo" : "sharm");
+const curCity = () => (Date.now() < Date.parse(PLAN().cairoUntil || TRIP.cairoUntil) ? "cairo" : "sharm");
 const hotel = c => HOTELS[c || curCity()];
 const dayOf = date => PLAN().days.find(d => d.d === date);
 function tripDay() { const n = eNow().date; const days = PLAN().days; if (n < days[0].d) return days[0]; if (n > days[days.length - 1].d) return days[days.length - 1]; return dayOf(n) || days[0]; }
@@ -1011,7 +1011,7 @@ function openMore(k) {
 function bindTrips() {
   $$("[data-tp]").forEach(b => b.onclick = () => { goView("map"); setTimeout(() => selectPoi(b.dataset.tp, true), 300); });
   $$("[data-ts]").forEach(b => b.onclick = () => { goView("home"); renderStory(byId[b.dataset.ts]); });
-  $$("[data-tb]").forEach(b => b.onclick = () => { bookingForm(null, "2026-12-01"); setTimeout(() => { $("#bfT").value = b.dataset.tb; }, 50); });
+  $$("[data-tb]").forEach(b => b.onclick = () => { bookingForm(null, "2026-11-30"); setTimeout(() => { $("#bfT").value = b.dataset.tb; }, 50); });
 }
 function bindHotels() { $$("[data-hd]").forEach(b => b.onclick = () => driverCard(byId[b.dataset.hd])); $$("[data-hm]").forEach(b => b.onclick = () => { goView("map"); setTimeout(() => selectPoi(b.dataset.hm, true), 300); }); }
 function packScreen() {
