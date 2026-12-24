@@ -1,4 +1,3 @@
-# Misir Bələdçi
+# Lissabon Bələdçi
 
-Misir səfəri (27 noyabr – 4 dekabr 2026: Qahirə + Şarm-əl-Şeyx) üçün mobil veb tətbiq — Rauf, Leyla, Sədaqət.
-Vyana tətbiqindən (main branch) tam ayrıdır: ayrıca sayt, ayrıca server funksiyası (`misir`), ayrıca cədvəllər (`eg_*`).
+Static web app (Render) + Supabase Edge Function `lissabon` with its own `ls_*` tables. `plan.json` is generated from `data.js`. Bookings, flight codes, links and the hotel live only in the database, never here.
