@@ -181,7 +181,9 @@ nav button svg{width:24px;height:24px}nav button.on{color:var(--lapis)}
 .phr:first-child{border-top:0}.phr .grow span{font-size:13px;color:var(--mute)}
 .phr .ar{font-size:20px}
 .mic{width:60px;height:60px;border-radius:50%;background:var(--lapis);color:#fff;font-size:26px;flex:none;box-shadow:var(--sh)}
-.mic.on{animation:pulse 1.2s infinite}
+.mic.on{animation:pulse 1.2s infinite;background:var(--red);font-size:24px}
+.prh{display:flex;align-items:center;gap:10px;width:100%;min-height:32px;padding:0;text-align:left}.prh b{flex:1;font-size:16px}.prh span{color:var(--mute);font-size:14px}.prh i{width:9px;height:9px;border-right:2.5px solid var(--mute);border-bottom:2.5px solid var(--mute);transform:rotate(45deg);margin:-4px 4px 0 0}.prh i.up{transform:rotate(225deg);margin-top:6px}
+.pgr{border-top:1px solid var(--line);margin-top:12px;padding-top:12px}#pkB .pgr:first-child{border:0;margin:0;padding:0}.chk button.bx{padding:0}
 @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(31,78,140,.5)}100%{box-shadow:0 0 0 18px rgba(31,78,140,0)}}
 .big-ar{font:700 38px/1.25 "New York",Georgia,serif;margin:12px 0}
 /* expenses */
@@ -253,25 +255,24 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--nile);outline-offse
         <div class="hello"><h2 id="hello">Salam</h2><button class="lnk" id="whoBtn" hidden></button></div>
         <div id="alertsBar"></div>
         <div id="heroCard"></div>
-        <div id="setupCard"></div>
-        <div id="flyCard"></div>
-        <div id="todayPlan"></div>
         <div class="quick">
           <label class="q"><span>📷</span>Nədir bu?<input type="file" accept="image/*" id="camIn"></label>
           <label class="q"><span>📖</span>Menyu<input type="file" accept="image/*" id="menuIn"></label>
           <button class="q" id="qFood"><span>🍽</span>Yemək</button>
           <button class="q" data-go="tr"><span>💬</span>Tərcümə</button>
         </div>
-        <div id="todoCard"></div>
-        <div id="whereCard"></div>
         <div class="strip" id="strip"></div>
-        <button class="bigbtn" id="recoBtn">İndi nə edək?</button>
-        <div id="recoOut"></div>
-        <div id="todayMini"></div>
         <div class="card mt conv">
           <div class="in"><input id="convIn" inputmode="decimal" placeholder="0" aria-label="Məbləğ"><button class="cur" id="convCur">€</button></div>
           <div class="out" id="convOut"></div>
         </div>
+        <div id="setupCard"></div>
+        <div id="flyCard"></div>
+        <div id="todoCard"></div>
+        <div id="whereCard"></div>
+        <button class="bigbtn" id="recoBtn">İndi nə edək?</button>
+        <div id="recoOut"></div>
+        <div id="todayMini"></div>
       </div>
       <div id="result" hidden></div>
     </section>
@@ -295,7 +296,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--nile);outline-offse
       <div class="seg" id="trMode"><button data-m="say" class="on">Mən deyirəm</button><button data-m="listen">Onlar deyir</button></div>
       <div id="trSay">
         <div class="chips mt" id="trTo"><span class="sm mute" style="align-self:center">Nəyə:</span><button class="chip on" data-l="pt-PT">Portuqalca</button><button class="chip" data-l="en">İngiliscə</button></div>
-        <div class="card mt" style="text-align:center"><div class="chips" style="justify-content:center;margin-bottom:12px" id="saLang"><span class="sm mute" style="align-self:center">Danışıram:</span><button class="chip on" data-sl="az-AZ">Azərbaycanca</button><button class="chip" data-sl="tr-TR">Türkçe</button></div><button class="mic" id="saMic" aria-label="Danış">🎤</button><div class="sm mute" id="saHint" style="margin-top:8px">Bas və azərbaycanca danış — tərcüməni səsli oxuyacam</div></div>
+        <div class="card mt" style="text-align:center"><div class="chips" style="justify-content:center;margin-bottom:12px" id="saLang"><span class="sm mute" style="align-self:center">Danışıram:</span><button class="chip on" data-my="tr">Türkcə</button><button class="chip" data-my="ru">Rusca</button><button class="chip" data-my="en">İngiliscə</button></div><button class="mic" id="saMic" aria-label="Danış">🎤</button><div class="sm mute" id="saHint" style="margin-top:8px">Bas və danış, tərcüməni səsli oxuyacam</div></div>
         <form class="ask" id="trF"><input class="inp" id="trIn" placeholder="…və ya yaz / axtar: neçəyədir, tualet" autocomplete="off" autocapitalize="off"><button class="btn pri" id="trGo">→ portuqalca</button></form>
         <div id="trOut"></div>
         <div class="chips mt" id="phrGroups"></div>
@@ -307,6 +308,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--nile);outline-offse
           <button class="mic" id="lsMic" aria-label="Dinlə">🎤</button>
           <div class="sm mute" id="lsHint" style="margin-top:8px">Bas və telefonu danışan adama tut</div>
         </div>
+        <div class="chips mt"><span class="sm mute" style="align-self:center">Mənə:</span><button class="chip on" data-my="tr">Türkcə</button><button class="chip" data-my="ru">Rusca</button><button class="chip" data-my="en">İngiliscə</button></div>
         <textarea class="inp mt" id="lsIn" rows="3" placeholder="Eşidilən mətn bura yazılacaq (əl ilə də yaza bilərsən)"></textarea>
         <button class="btn wide mt" id="lsGo">Tərcümə et</button>
         <div class="card mt" id="lsOut" hidden></div>
@@ -326,7 +328,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--nile);outline-offse
 <div class="modal" id="bigModal" style="align-items:center"><div class="box" style="border-radius:24px;margin:16px" id="bigBox"></div></div>
 <div class="toast" id="toast"></div>
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js" defer></script>
-<script src="data.js?v=4"></script>
-<script src="app.js?v=4"></script>
+<script src="data.js?v=5"></script>
+<script src="app.js?v=5"></script>
 </body>
 </html>

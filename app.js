@@ -5,7 +5,7 @@ const PEOPLE = Object.values(FAM).flat();
 const famOf = p => Object.keys(FAM).find(f => FAM[f].includes(p)) || "";
 const famPl = (f, c) => f === "Şirin" ? f + "lər" + ({ a: "ə", n: "in" }[c] || "") : f + "lar" + ({ a: "a", n: "ın" }[c] || "");
 const TZ = "Europe/Lisbon";
-const VERSION = "4";
+const VERSION = "5";
 
 /* ---------- utils ---------- */
 const $ = s => document.querySelector(s);
@@ -353,7 +353,7 @@ function renderHome() {
   $("#hello").textContent = `${h}${ME ? ", " + ME : ""}`;
   const d0 = PDAYS()[0].d, b = eNow(Date.now(), "Asia/Baku").date, dn = Math.round((Date.parse(d0) - Date.parse(b)) / 86400000);
   $("#sub").textContent = n.date < d0 ? (dn <= 0 ? "Bu gün yola düşürsünüz" : dn === 1 ? "Səfər sabahdır" : `Səfərə ${dn} gün qaldı`) : n.date > TRIP.end ? "Səfər bitdi" : `${CITY[curCity()].az}, ${dLabel(n.date)}`;
-  renderAlerts(); renderHero(); renderFlyCard(); renderTodayPlan(); renderSetup(); renderTodo(); renderWhere(); renderStrip(); renderConv(); renderTodayMini();
+  renderAlerts(); renderHero(); renderFlyCard(); renderSetup(); renderTodo(); renderWhere(); renderStrip(); renderConv(); renderTodayMini();
 }
 function renderAlerts() {
   const a = [], n = eNow().date;
@@ -377,7 +377,7 @@ function renderHero() {
     <h3>${it ? esc(it.n) : "Günün planı bitdi"}</h3>
     <div class="w">${it ? `${esc(it.tl || it.t)}${p ? " · " + esc(short(p.name)) : ""}${d != null ? " · " + fmtKm(d) : ""}` : "Yaxşı istirahət."}</div>
     ${it && it.x ? `<div class="w2">${esc(it.x)}</div>` : ""}${it && leaveLine(it) ? `<div class="w2"><b>${esc(leaveLine(it))}</b></div>` : ""}
-    <div class="acts">${p ? `<button data-hgo="${p.id}">Yol</button><button data-htaxi="${p.id}">Taksi</button>` : `<button data-v2="map">Xəritə</button><button data-more="food">Yemək</button>`}
+    <div class="acts">${p ? `<button data-hgo="${p.id}">Yol</button><button data-htaxi="${p.id}">Taksi</button>` : `${it && /uçuş/i.test(it.n) ? `<button data-more="fly">Uçuşlarım</button>` : `<button data-more="food">Yemək</button>`}<button data-v2="map">Xəritə</button>`}
       ${p && STORIES[p.id] ? `<button data-hstory="${p.id}">Hekayə</button>` : `<button data-v2="plan">Plan</button>`}</div>
     ${nx ? `<div class="nx"><b>${esc(nx.tl || nx.t)}</b><span>${esc(nx.n)}</span></div>` : ""}
   </div>`;
@@ -389,16 +389,6 @@ function bindHero() {
   $$("[data-hstory]").forEach(b => b.onclick = () => tellAbout(byId[b.dataset.hstory]));
   $$("[data-v2]").forEach(b => b.onclick = () => goView(b.dataset.v2));
   $$("[data-more]").forEach(b => b.onclick = () => openMore(b.dataset.more));
-}
-function renderTodayPlan() {
-  const box = $("#todayPlan"); if (!box) return;
-  const nn = nowNext(), day = nn.day, n = eNow();
-  if (nn.over) { box.innerHTML = ""; return; }
-  const today = n.date === day.d, rows = day.items.map((it, i) => ({ it, i, st: itemState(day.d, i) })).filter(x => x.st !== "skip" && forMe(x.it));
-  box.innerHTML = `<div class="card mt"><div class="chead"><b>${today ? "Bu gün" : dLabel(day.d)}: ${esc(day.title)}</b><button class="lnk" id="tpAll">Bütün günlər</button></div>
-   ${rows.map(({ it, i, st }) => `<div class="tp ${st === "done" || (today && nn.now != null && i < nn.now) ? "done" : ""} ${today && nn.now === i ? "nowi" : ""}" data-tpi="${i}"><b>${esc(it.tl || it.t)}</b><span>${esc(it.n)}${it.opt ? ` <i class="opt">istəyə görə</i>` : ""}</span></div>`).join("")}</div>`;
-  $("#tpAll").onclick = () => { planDay = day.d; goView("plan"); };
-  $$("[data-tpi]").forEach(el => el.onclick = () => { planDay = day.d; goView("plan"); setTimeout(() => { const li = $(`#planBody [data-i="${el.dataset.tpi}"]`); if (li) li.scrollIntoView({ block: "center" }); }, 60); });
 }
 function renderStrip() {
   const c = curCity(), n = eNow(), w = S.wx[c], day = tripDay(), wd = wxDay(c, day.d) || (w && w.days && w.days[0]), parts = [];
@@ -413,14 +403,30 @@ function renderTodayMini() {
   box.innerHTML = `<div class="card mt chead"><div><div class="sm mute">Bu gün mənim xərcim</div><b class="big">${fm(sum)} €</b> <span class="sm dim">${azn(sum)}</span></div><button class="btn s pri" id="tmAdd">Xərc yaz</button></div>`;
   $("#tmAdd").onclick = () => { goView("exp"); expForm(); };
 }
-/* reservations that still have to be made (shared tick) */
-function renderTodo() {
-  const box = $("#todoCard"); if (!box) return; const n = eNow().date;
-  const l = TODO.filter(t => t[2] >= n && !S.prog.done["todo#" + t[0]]);
-  box.innerHTML = l.length ? `<div class="card mt"><b>Əvvəlcədən həll olunmalı</b><div class="sm mute">Kim edirsə, işarələsin — hamıda silinəcək.</div><ul class="list">${l.map(t => { const p = byId[t[0] === "fado" ? "corrido" : t[0]], tk = p && TICKETS[p.id]; return `<li class="chk"><span class="bx" data-td="${t[0]}" role="button" aria-label="Həll olundu"></span><div class="grow"><b style="font-weight:600">${esc(t[1])}</b>${tk ? `<a class="lnk" href="${tk[0]}" target="_blank" rel="noopener">Bilet saytı</a>` : p ? `<button class="lnk" data-tdp="${p.id}">${p.tel ? "Zəng və ünvan" : "Restorana bax"}</button>` : ""}</div></li>`; }).join("")}</ul></div>` : "";
-  $$("[data-td]").forEach(b => b.onclick = () => { S.prog.done["todo#" + b.dataset.td] = Date.now(); progSave(); renderTodo(); toast("Həll olundu"); });
-  $$("[data-tdp]").forEach(b => b.onclick = () => { goView("map"); setTimeout(() => selectPoi(b.dataset.tdp, true), 300); });
+/* ---------- Hazırlıq: one closed row; opens to a tick list. Reservations are shared, the rest is personal ---------- */
+let prepOpen = false;
+const prepKey = () => "prep." + (ME || "x");
+function prepGroups() {
+  const n = eNow().date, st = LS.get(prepKey(), {});
+  return [{ t: "Rezervlər və biletlər", sub: "Hamı üçün ortaqdır: kim edirsə, işarələsin", items: TODO.filter(t => t[2] >= n).map(t => { const p = byId[t[0] === "fado" ? "corrido" : t[0]], tk = p && TICKETS[p.id];
+    return { k: "todo#" + t[0], shared: 1, on: !!S.prog.done["todo#" + t[0]], n: t[1], x: tk ? `<a class="lnk" href="${tk[0]}" target="_blank" rel="noopener">Bilet saytı</a>` : p ? `<button class="lnk" data-tdp="${p.id}">${p.tel ? "Zəng və ünvan" : "Restorana bax"}</button>` : "" }; }) }]
+    .concat(PACK.map(([t, l]) => ({ t, items: l.map(x => ({ k: x, on: !!st[x], n: x })) }))).filter(g => g.items.length);
 }
+const prepHtml = gs => gs.map(g => `<div class="pgr"><b>${g.t}</b>${g.sub ? `<div class="sm mute">${g.sub}</div>` : ""}<ul class="list">${g.items.map(i => `<li class="chk ${i.on ? "on" : ""}"><button class="bx" data-pk="${esc(i.k)}" data-sh="${i.shared || ""}" role="checkbox" aria-checked="${i.on}" aria-label="${esc(i.n)}">${i.on ? "✓" : ""}</button><div class="grow"><span data-pt>${esc(i.n)}</span>${i.x ? `<div>${i.x}</div>` : ""}</div></li>`).join("")}</ul></div>`).join("");
+function bindPrep(root, again) {
+  root.querySelectorAll("[data-pk]").forEach(b => { const go = () => { const k = b.dataset.pk;
+    if (b.dataset.sh) { if (S.prog.done[k]) delete S.prog.done[k]; else S.prog.done[k] = Date.now(); progSave(); } else { const st = LS.get(prepKey(), {}); st[k] = !st[k]; LS.set(prepKey(), st); } again(); };
+    b.onclick = go; b.parentElement.querySelector("[data-pt]").onclick = go; });
+  root.querySelectorAll("[data-tdp]").forEach(b => b.onclick = () => { goView("map"); setTimeout(() => selectPoi(b.dataset.tdp, true), 300); });
+}
+function renderTodo() {
+  const box = $("#todoCard"); if (!box) return;
+  if (eNow().date > "2026-12-31") { box.innerHTML = ""; return; }
+  const gs = prepGroups(), all = gs.flatMap(g => g.items), n = all.filter(i => i.on).length;
+  box.innerHTML = `<div class="card mt"><button class="prh" id="prT" aria-expanded="${prepOpen}"><b>Hazırlıq siyahısı</b><span>${n} / ${all.length}</span><i class="${prepOpen ? "up" : ""}"></i></button>${prepOpen ? prepHtml(gs) : ""}</div>`;
+  $("#prT").onclick = () => { prepOpen = !prepOpen; renderTodo(); useTrack("prep"); }; bindPrep(box, renderTodo);
+}
+function packScreen() { moreScreen("Hazırlıq siyahısı", `<div class="card" id="pkB">${prepHtml(prepGroups())}</div>`); bindPrep($("#pkB"), packScreen); }
 
 /* ---------- who is where: status per person + one shared meeting point ---------- */
 function renderWhere() {
@@ -636,64 +642,72 @@ async function sayTranslate(q, auto, sl) {
   const to = trTo, card = t => `<div class="card mt">${t}</div>`;
   $("#trOut").innerHTML = loading("Tərcümə edirəm…");
   try {
-    const j = await api("gt", { q, sl: sl || (/[əxq]/i.test(q) || sayLang === "az-AZ" ? "az" : "tr"), tl: to });
+    const j = await api("gt", { q, sl: /ə/i.test(q) ? "az" : sl || (myL === "tr" && /[xq]/i.test(q) ? "az" : myL), tl: to });
     let pr = "";
-    if (to === "pt-PT") { try { const t = await ai({ mode: "translit", max_tokens: 120, prompt: `Bu portuqalca (Portuqaliya) ifadənin oxunuşunu yalnız Azərbaycan hərfləri ilə yaz (heç nə əlavə etmə): ${j.text}` }); pr = t.trim().split("\n")[0]; } catch (e2) {} }
-    $("#trOut").innerHTML = card(`<div class="sm mute">🙋 ${esc(q)}</div><div class="ar mt">${esc(j.text)}</div>${pr ? `<div class="sm mute mt">🗣 ${esc(pr)}</div>` : ""}<div class="row mt"><button class="btn grow" id="trSp">🔊 Yenə səsləndir</button><button class="btn grow" id="trBig">⛶ Göstər</button></div>`);
+    if (to === "pt-PT") { try { const t = await ai({ mode: "translit", max_tokens: 120, prompt: `Bu portuqalca (Portuqaliya) ifadənin oxunuşunu yalnız ${myL === "ru" ? "rus (kiril)" : "Azərbaycan"} hərfləri ilə yaz (heç nə əlavə etmə): ${j.text}` }); pr = t.trim().split("\n")[0]; } catch (e2) {} }
+    $("#trOut").innerHTML = card(`<div class="sm mute">${esc(q)}</div><div class="ar mt">${esc(j.text)}</div>${pr ? `<div class="sm mute mt">🗣 ${esc(pr)}</div>` : ""}<div class="row mt"><button class="btn grow" id="trSp">🔊 Yenə səsləndir</button><button class="btn grow" id="trBig">⛶ Göstər</button></div>`);
     $("#trSp").onclick = () => speak(j.text, to); $("#trBig").onclick = () => showBig(j.text, q, pr, to);
     if (auto) speak(j.text, to);
   } catch (err) { $("#trOut").innerHTML = card(esc(aiErr(err))); }
 }
 $("#trF").onsubmit = e => { e.preventDefault(); sayTranslate($("#trIn").value, false); };
-// 🎤 we speak Azerbaijani → it is translated and read aloud in Portuguese / English
-let saRec = null, saMiss = 0, sayLang = LS.get("sayLang", "az-AZ");
-const SAY = { "az-AZ": "Bas və azərbaycanca danış, tərcüməni səsli oxuyacam", "tr-TR": "Bas ve Türkçe konuş, tərcüməni səsli oxuyacam" };
-function setSay(l) { sayLang = l; LS.set("sayLang", l); $$("#saLang [data-sl]").forEach(x => x.classList.toggle("on", x.dataset.sl === l)); if (!saRec) $("#saHint").textContent = SAY[l]; }
-$$("#saLang [data-sl]").forEach(b => b.onclick = () => { saMiss = 0; if (saRec) { try { saRec.abort(); } catch (e) {} } setSay(b.dataset.sl); });
-function startSay() {
+/* 🎤 one listener for both directions. It always stops: by itself after a short silence, or at once on a second tap —
+   even when iPhone "forgets" to report the end of listening. */
+let LIS = null;
+function listen(o) {
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (!SR) return toast("Bu telefonda səs tanıma yoxdur — mətni yaz");
-  if (saRec) { try { saRec.stop(); } catch (e) {} return; }
+  if (!SR) return toast("Bu telefonda səs tanıma yoxdur, mətni yaz");
+  if (LIS) return LIS.stop();
   stopSpeak();
-  let got = "", err = ""; const lang = sayLang, rec = saRec = new SR();
-  rec.lang = lang; rec.interimResults = true; rec.continuous = false;
-  $("#saMic").classList.add("on"); $("#saHint").textContent = lang === "tr-TR" ? "Dinliyorum… konuş" : "Dinləyirəm… danış";
-  rec.onresult = e => { got = Array.from(e.results).map(r => r[0].transcript).join(" "); $("#trIn").value = got; };
-  rec.onerror = e => { err = e.error || "error"; };
-  rec.onend = () => {
-    saRec = null; $("#saMic").classList.remove("on"); $("#saHint").textContent = SAY[sayLang];
-    if (got.trim()) { saMiss = 0; return sayTranslate(got, true, lang.slice(0, 2)); }
-    if (err === "aborted") return;
-    if (err === "not-allowed") return toast("Mikrofon icazəsi lazımdır: Ayarlar → Safari → Mikrofon", 4000);
-    if (err === "network") return toast("İnternet zəifdir, yenidən cəhd et");
-    // the phone does not know Azerbaijani (or heard nothing twice) → switch to Turkish
-    if (lang === "az-AZ" && ((err && err !== "no-speech") || ++saMiss >= 2)) { saMiss = 0; setSay("tr-TR"); return toast("Azərbaycanca alınmadı. Mikrofona bas və türkcə danış", 4500); }
-    toast("Eşidə bilmədim, yenidən cəhd et");
+  let got = "", err = "", over = false, tSil = 0, tMax = 0, tForce = 0; const rec = new SR(), mic = $(o.mic), hint = $(o.hint);
+  const end = cancel => {
+    if (over) return; over = true; clearTimeout(tSil); clearTimeout(tMax); clearTimeout(tForce); LIS = null;
+    rec.onresult = rec.onerror = rec.onend = null; try { rec.abort(); } catch (e) {}
+    mic.classList.remove("on"); mic.textContent = "🎤"; mic.setAttribute("aria-label", "Danış"); hint.textContent = o.idle();
+    if (cancel === true) return;
+    if (got.trim()) return o.done(got.trim());
+    toast(err === "not-allowed" || err === "service-not-allowed" ? "Mikrofon icazəsi lazımdır: Ayarlar → Safari → Mikrofon" : err === "network" ? "İnternet zəifdir, yenidən cəhd et" : "Eşidə bilmədim, yenidən cəhd et", 3500);
   };
-  try { rec.start(); } catch (e) { saRec = null; $("#saMic").classList.remove("on"); $("#saHint").textContent = SAY[sayLang]; }
+  const stop = () => { clearTimeout(tSil); try { rec.stop(); } catch (e) {} clearTimeout(tForce); tForce = setTimeout(end, 700); };
+  const quiet = ms => { clearTimeout(tSil); tSil = setTimeout(stop, ms); };
+  rec.lang = o.lang; rec.interimResults = true; rec.continuous = false;
+  rec.onresult = e => { const t = Array.from(e.results).map(r => r[0].transcript).join(" "); if (t !== got) { got = t; o.text(got); quiet(1700); } };
+  rec.onerror = e => { err = e.error || "error"; clearTimeout(tForce); tForce = setTimeout(end, 300); };
+  rec.onend = () => end();
+  LIS = { stop, cancel: () => end(true) };
+  mic.classList.add("on"); mic.textContent = "■"; mic.setAttribute("aria-label", "Dayandır"); hint.textContent = "Dinləyirəm… bitirəndə bas və ya sus";
+  try { rec.start(); quiet(8000); tMax = setTimeout(stop, 30000); } catch (e) { end(true); toast("Mikrofon açılmadı, yenidən bas"); }
 }
-$("#saMic").onclick = startSay; setSay(sayLang);
-$$("#trMode button").forEach(b => b.onclick = () => { $$("#trMode button").forEach(x => x.classList.toggle("on", x === b)); $("#trSay").hidden = b.dataset.m !== "say"; $("#trListen").hidden = b.dataset.m === "say"; });
-let lsLang = "pt-PT";
-$$("#lsSrc [data-l]").forEach(b => b.onclick = () => { lsLang = b.dataset.l; $$("#lsSrc [data-l]").forEach(x => x.classList.toggle("on", x === b)); });
-let rec = null;
-$("#lsMic").onclick = () => {
-  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (!SR) return toast("Bu telefonda səs tanıma yoxdur — mətni əl ilə yaz");
-  if (rec) { try { rec.stop(); } catch (e) {} return; }
-  rec = new SR(); rec.lang = lsLang === "pt-PT" ? "pt-PT" : "en-US"; rec.interimResults = true; rec.continuous = false;
-  $("#lsMic").classList.add("on"); $("#lsHint").textContent = "Dinləyirəm…";
-  rec.onresult = e => { $("#lsIn").value = Array.from(e.results).map(r => r[0].transcript).join(" "); };
-  rec.onend = () => { $("#lsMic").classList.remove("on"); $("#lsHint").textContent = "Bas və telefonu danışan adama tut"; rec = null; if ($("#lsIn").value.trim()) listenTr(); };
-  rec.onerror = () => { toast("Eşidə bilmədim, yenidən cəhd et"); };
-  try { rec.start(); } catch (e) { rec = null; $("#lsMic").classList.remove("on"); }
-};
-$("#lsGo").onclick = listenTr;
-async function listenTr() {
+const lisCancel = () => { if (LIS) LIS.cancel(); };
+
+/* my language: Turkish (best recognised on iPhone, understands Azerbaijani speakers), Russian or English */
+const MYL = { tr: ["türkcə", "tr-TR"], ru: ["rusca", "ru-RU"], en: ["ingiliscə", "en-US"] };
+let myL = LS.get("myL", "tr"), lsLang = "pt-PT";
+const sayIdle = () => `Bas və ${MYL[myL][0]} danış, tərcüməni səsli oxuyacam`, lsIdle = () => "Bas və telefonu danışan adama tut";
+function setMyL(l) {
+  lisCancel(); myL = MYL[l] ? l : "tr"; LS.set("myL", myL);
+  $$("[data-my]").forEach(x => x.classList.toggle("on", x.dataset.my === myL));
+  // no English → English
+  $$('#trTo [data-l="en"], #lsSrc [data-l="en"]').forEach(x => { x.hidden = myL === "en"; });
+  if (myL === "en") { setTrTo("pt-PT"); setLs("pt-PT"); }
+  $("#saHint").textContent = sayIdle(); $("#lsHint").textContent = lsIdle();
+}
+function setLs(l) { lisCancel(); lsLang = l; $$("#lsSrc [data-l]").forEach(x => x.classList.toggle("on", x.dataset.l === l)); }
+$$("[data-my]").forEach(b => b.onclick = () => setMyL(b.dataset.my));
+$$("#lsSrc [data-l]").forEach(b => b.onclick = () => setLs(b.dataset.l));
+$("#saMic").onclick = () => listen({ mic: "#saMic", hint: "#saHint", idle: sayIdle, lang: MYL[myL][1], text: t => { $("#trIn").value = t; }, done: t => { $("#trIn").value = t; sayTranslate(t, true, myL); } });
+$("#lsMic").onclick = () => listen({ mic: "#lsMic", hint: "#lsHint", idle: lsIdle, lang: lsLang === "en" ? "en-US" : "pt-PT", text: t => { $("#lsIn").value = t; }, done: t => { $("#lsIn").value = t; listenTr(true); } });
+$$("#trMode button").forEach(b => b.onclick = () => { lisCancel(); $$("#trMode button").forEach(x => x.classList.toggle("on", x === b)); $("#trSay").hidden = b.dataset.m !== "say"; $("#trListen").hidden = b.dataset.m === "say"; });
+$("#lsGo").onclick = () => listenTr(false);
+async function listenTr(auto) {
   const q = $("#lsIn").value.trim(); if (!q) return; useTrack("listen");
-  const o = $("#lsOut"); o.hidden = false; o.innerHTML = `<span class="spin"></span>`;
-  try { const j = await api("gt", { q, sl: lsLang === "en" ? "en" : "pt", tl: "az" }); o.innerHTML = `<div class="sm mute">${esc(q)}</div><b style="font-size:20px;display:block;margin-top:6px">${esc(j.text)}</b><div class="row mt"><button class="btn s" id="lsSp">🔊 Azərbaycanca dinlə</button><button class="btn s" id="lsReply">↩︎ Cavab ver</button></div>`; $("#lsSp").onclick = () => speak(j.text, "az"); $("#lsReply").onclick = () => { setTrTo(lsLang === "en" ? "en" : "pt-PT"); $$("#trMode button")[0].click(); $("#trIn").value = ""; $("#trIn").focus(); }; }
-  catch (e) { o.textContent = aiErr(e); }
+  const o = $("#lsOut"), to = myL; o.hidden = false; o.innerHTML = `<span class="spin"></span>`;
+  try {
+    const j = await api("gt", { q, sl: lsLang === "en" ? "en" : "pt", tl: to });
+    o.innerHTML = `<div class="sm mute">${esc(q)}</div><b style="font-size:20px;display:block;margin-top:6px">${esc(j.text)}</b><div class="row mt"><button class="btn s" id="lsSp">Səsləndir</button><button class="btn s" id="lsReply">Cavab ver</button></div>`;
+    $("#lsSp").onclick = () => speak(j.text, to); if (auto) speak(j.text, to);
+    $("#lsReply").onclick = () => { setTrTo(lsLang === "en" ? "en" : "pt-PT"); $$("#trMode button")[0].click(); $("#trIn").value = ""; $("#trOut").innerHTML = ""; };
+  } catch (e) { o.textContent = aiErr(e); }
 }
 
 /* ---------- expenses: Özüm (private) · Ailəm · Hamı · Seçim; settled between the two families as one number ---------- */
@@ -1004,7 +1018,7 @@ function renderFlyCard() {
   const box = $("#flyCard"); if (!box) return; const now = Date.now(), next = myFl().find(f => Date.parse(f.arr) > now);
   const need = !ME ? "" : !myFl().some(f => f.to_c === "LIS") && eNow().date <= "2026-12-27" ? "Gəliş" : !myFl().some(f => f.from_c === "LIS") && eNow().date <= TRIP.end ? "Qayıdış" : "";
   if (need) { box.innerHTML = `<div class="card mt chead"><div><b>${need} uçuşunu yaz</b><div class="sm mute">Saatı kifayətdir, xatırlatma vaxtında gələcək.</div></div><button class="btn s pri" id="fcAdd">Yaz</button></div>`; $("#fcAdd").onclick = () => flightForm(); return; }
-  box.innerHTML = next && Date.parse(next.dep) - now < 40 * 3600000 ? `<div class="mt">${flCard(next, true)}</div>` : ""; bindFl();
+  box.innerHTML = next && eNow().date > TRIP.end ? `<div class="mt">${flCard(next, true)}</div>` : ""; bindFl();
 }
 function flyScreen() {
   const mine = myFl(), other = S.flights.filter(f => !f.mine && Date.parse(f.dep) > Date.now());
@@ -1129,7 +1143,7 @@ $("#bellBtn").onclick = () => {
 let moreTab = null;
 function renderMore() {
   moreTab = null;
-  const items = [["fly", "✈️", "Uçuşlarım"], ["book", "🎟", "Biletlər"], ["food", "🍽", "Yemək"], ["tr", "💬", "Portuqalca"], ["taxi", "🚕", "Taksi"], ["hotel", "🏨", "Otel"], ["alb", "🖼", "Albom"], ["mem", "📔", "Xatirələr"], ["info", "ℹ️", "Vacib məlumat"], ["pack", "🧳", "Çanta"], ["sos", "🆘", "Kömək"], ["push", "🔔", "Bildirişlər"], ["help", "❔", "Necə işləyir"]];
+  const items = [["fly", "✈️", "Uçuşlarım"], ["book", "🎟", "Biletlər"], ["food", "🍽", "Yemək"], ["tr", "💬", "Portuqalca"], ["taxi", "🚕", "Taksi"], ["hotel", "🏨", "Otel"], ["alb", "🖼", "Albom"], ["mem", "📔", "Xatirələr"], ["info", "ℹ️", "Vacib məlumat"], ["pack", "🧳", "Hazırlıq"], ["sos", "🆘", "Kömək"], ["push", "🔔", "Bildirişlər"], ["help", "❔", "Necə işləyir"]];
   if (ADMIN) items.push(["admin", "⚙️", "Admin"]);
   $("#moreBody").innerHTML = `<div class="hello"><h2>Daha çox</h2></div><div class="grid3">${items.map(([k, e, t]) => `<button class="mi" data-m="${k}"><span>${e}</span>${t}</button>`).join("")}</div><div class="note" style="text-align:center;margin-top:20px">Lissabon Bələdçi, v${VERSION}${ME ? " · " + esc(ME) : ""}</div>`;
   $$("#moreBody [data-m]").forEach(b => b.onclick = () => openMore(b.dataset.m));
@@ -1174,11 +1188,6 @@ function hotelScreen() {
   const h = hotel();
   moreScreen("Otel", h.none ? `<div class="card"><b>Otel hələ seçilməyib</b><div class="mute mt">Seçilən kimi burada ünvan, xəritədə nişan və oteldən çıxış saatları görünəcək.</div></div>` : `<div class="card"><b style="font-size:19px">${esc(h.name)}</b><div class="mute">${esc(h.addr)}</div>${h.ci || h.co ? `<div class="sm mt">Giriş ${esc(h.ci || "—")}, çıxış ${esc(h.co || "—")}</div>` : ""}${h.note ? `<div class="sm mt">${esc(h.note)}</div>` : ""}<div class="row mt">${h.phone ? `<a class="btn grow s" href="tel:${esc(h.phone.replace(/[^+\d]/g, ""))}">Zəng</a>` : ""}<button class="btn grow s" id="htD">Sürücüyə göstər</button><button class="btn grow s" id="htM">Xəritə</button><button class="btn grow s" id="htT">Taksi</button></div></div>`);
   if ($("#htD")) { $("#htD").onclick = () => driverCard(h); $("#htT").onclick = () => taxiFor(h); $("#htM").onclick = () => { goView("map"); setTimeout(() => { S.mapCity = "lis"; renderFilters(); drawPOI(); mapHotel(); mapGo(h.lat, h.lng, 15); openPoi(h); }, 300); }; }
-}
-function packScreen() {
-  const k = "pack." + (ME || "x"), st = LS.get(k, {});
-  moreScreen("Çanta", `<div class="card"><ul class="list">${PACK.map((p, i) => `<li class="chk ${st[i] ? "on" : ""}" data-pk="${i}"><span class="bx">${st[i] ? "✓" : ""}</span><div class="grow">${esc(p)}</div></li>`).join("")}</ul></div>`);
-  $$("[data-pk]").forEach(li => li.onclick = () => { st[li.dataset.pk] = !st[li.dataset.pk]; LS.set(k, st); packScreen(); });
 }
 function sosScreen() {
   const h = hotel();
@@ -1291,6 +1300,7 @@ async function adminScreen() {
 /* ---------- navigation ---------- */
 const curView = () => { const v = $(".view.on"); return v ? v.id.slice(2) : "home"; };
 function goView(v) {
+  if (v !== "tr") lisCancel();
   $$(".view").forEach(x => x.classList.toggle("on", x.id === "v-" + v));
   $$("#nav button").forEach(b => b.classList.toggle("on", b.dataset.v === (v === "tr" ? "more" : v)));
   useTrack("view:" + v);
@@ -1299,7 +1309,7 @@ function goView(v) {
   if (v === "plan") { planDay = planDay || tripDay().d; renderPlan(); }
   if (v === "exp") renderExp();
   if (v === "more") { if (!moreTab) renderMore(); }
-  if (v === "tr") { setTrTo(trTo); renderPhr($("#trIn").value); }
+  if (v === "tr") { setTrTo(trTo); setMyL(myL); renderPhr($("#trIn").value); }
 }
 $$("#nav button").forEach(b => b.onclick = () => { if (b.dataset.v === "more" && curView() === "more") moreTab = null; if (b.dataset.v === "plan" && curView() === "plan") planDay = tripDay().d; goView(b.dataset.v); });
 $$("[data-go]").forEach(b => b.onclick = () => goView(b.dataset.go));

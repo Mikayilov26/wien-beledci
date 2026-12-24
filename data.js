@@ -248,11 +248,18 @@ const INFO_HTML = `<div class="info">
 <div class="card"><h3>Yemək vaxtları</h3><ul><li>Nahar 12:30–15:00, şam 19:30-dan sonra. Arada çox mətbəx bağlı olur.</li><li>7 nəfərlə restorana həmişə rezerv edin.</li></ul></div>
 <div class="card"><h3>Təcili</h3><ul><li><a href="tel:112"><b>112</b></a> — təcili yardım, polis, yanğın (ingiliscə danışırlar)</li><li><a href="tel:+351808242424"><b>808 24 24 24</b></a> — SNS 24, tibbi məsləhət</li><li>CUF Tejo xəstəxanası, 24 saat: Av. José Manuel de Mello 171</li></ul></div>
 <div class="note" style="text-align:center">Qiymət və saatlar dekabrda yoxlanılıb, dəyişə bilər.</div></div>`;
-const PACK = ["Pasport və Şengen vizası", "Uçuş biletləri və səfər sığortası", "Bank kartı və bir az nağd avro", "Rahat, altı sürüşməyən ayaqqabı", "Su keçirməyən gödəkçə", "Yığılan çətir (Yeni il meydanına buraxılmır)", "Şərf və papaq — Roka burnu üçün", "Fado və Yeni il şamı üçün səliqəli geyim", "Daimi qəbul etdiyiniz dərmanlar, əl çantasında", "Telefon doldurucu və powerbank", "Kiçik çiyin çantası, öndə gəzdirmək üçün"];
+const PACK = [
+ ["Sənədlər və pul", ["Pasport və Şengen vizası", "Uçuş biletləri, telefonda da", "Səfər sığortası", "Bank kartı, xaricdə işləməsi yoxlanılıb", "30–50 € nağd"]],
+ ["Uçuşdan əvvəl", ["Onlayn qeydiyyat (AZAL və Vueling ayrıca)", "Baqaj çəkisi hər iki reys üçün yoxlanılıb", "Portuqaliya üçün internet: eSIM və ya rouminq", "Tətbiqdə bildirişlər və yer icazəsi açıqdır"]],
+ ["Geyim", ["Altı sürüşməyən rahat ayaqqabı", "Su keçirməyən gödəkçə", "Şərf və papaq, Roka burnu küləklidir", "Fado və Yeni il şamı üçün səliqəli geyim"]],
+ ["Əl çantası", ["Daimi dərmanlar", "Telefon doldurucu və powerbank", "Yığılan çətir (Yeni il meydanına buraxılmır)", "Öndə gəzdirmək üçün kiçik çanta"]],
+];
 const HELP = [
- ["Bu gün", "İndi nə var, sonra nə var. Aşağıda günün bütün planı."],
+ ["Bu gün", "İndi nə var, sonra nə var. Günün bütün planı “Plan” bölməsindədir."],
  ["Uçuşlarım", "Yalnız öz reyslərin, bron kodun və yerin. Yeni reys əlavə etmək üçün “Uçuş əlavə et”. Bron kodunu səndən başqa heç kim görmür."],
  ["Xərclər", "<b>Özüm</b> — yalnız sən görürsən. <b>Ailəm</b> — yalnız ailən görür. <b>Hamı</b> — 7 nəfərə bərabər bölünür. <b>Seçim</b> — istədiyin adamlar. Hesablaşma ailələr arasında bir rəqəmlə çıxır."],
+ ["Tərcümə", "Türkcə, rusca və ya ingiliscə danış, portuqalca səsli oxunur. Onlar danışanda da seçdiyin dilə çevirir. Dayandırmaq üçün mikrofona yenidən bas."],
+ ["Hazırlıq siyahısı", "Rezervlər hamı üçün ortaqdır, qalanı yalnız sənindir."],
  ["Kim hara?", "Ayrılanda hərə harada olduğunu yazır, görüş yeri və vaxtı təyin edir. Hamıya bir bildiriş gedir."],
  ["Yemək", "Nə yemək və harada. Donuz əti və spirtli olanlar qeyd olunub."],
  ["Nədir bu?", "Abidənin şəklini çək — tarixini danışır. Menyunun şəklini çək — tərcümə edir."],
