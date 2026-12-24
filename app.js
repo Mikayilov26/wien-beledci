@@ -5,7 +5,7 @@ const PEOPLE = Object.values(FAM).flat();
 const famOf = p => Object.keys(FAM).find(f => FAM[f].includes(p)) || "";
 const famPl = (f, c) => f === "Şirin" ? f + "lər" + ({ a: "ə", n: "in" }[c] || "") : f + "lar" + ({ a: "a", n: "ın" }[c] || "");
 const TZ = "Europe/Lisbon";
-const VERSION = "2";
+const VERSION = "3";
 
 /* ---------- utils ---------- */
 const $ = s => document.querySelector(s);
@@ -70,6 +70,12 @@ const S = {
 if (S.me) S.me.src = "old";
 let ME = LS.get("who", null), ADMIN = LS.get("admin", false), BOOK = LS.get("book", []), planDay = null;
 const PLAN = () => (S.plan && S.plan.days && S.plan.v >= PLAN0.v ? S.plan : PLAN0);
+// Maksud flies home on his own ticket: his plan shows the time he wrote himself
+function ownFlight() {
+  const day = PLAN().days.find(d => d.d === "2027-01-02"), it = day && day.items.find(i => i.fly), f = it && S.flights.find(x => x.mine && x.from_c === "LIS");
+  if (!it) return; it.t = f ? eNow(Date.parse(f.dep)).time : "15:36"; it.tl = f ? it.t : "—";
+  it.n = f ? `Lissabon → ${f.to_n} uçuşu` : "Sənin uçuşun"; it.x = f ? "" : "Saatını “Uçuşlarım” bölməsinə yaz, burada görünəcək.";
+}
 const PDAYS = () => PLAN().days.filter(d => !(d.absent || []).includes(ME));
 const forMe = it => !it.who || !ME || it.who.includes(ME);
 const dayOf = date => PLAN().days.find(d => d.d === date);
@@ -342,7 +348,7 @@ function leaveLine(it) { const h = hotel(); if (!it.dep || h.none) return ""; co
 
 /* ---------- home ---------- */
 function renderHome() {
-  if (!$("#homeMain")) return;
+  if (!$("#homeMain")) return; ownFlight();
   const n = eNow(), h = n.mins < 12 * 60 ? "Sabahınız xeyir" : n.mins < 18 * 60 ? "Salam" : "Axşamınız xeyir";
   $("#hello").textContent = `${h}${ME ? ", " + ME : ""}`;
   const d0 = PDAYS()[0].d, b = eNow(Date.now(), "Asia/Baku").date, dn = Math.round((Date.parse(d0) - Date.parse(b)) / 86400000);
@@ -981,13 +987,14 @@ function flCard(f, big) {
   const d = flT(f.dep, f.dep_tz), a = flT(f.arr, f.arr_tz), c = eNow(Date.parse(f.dep) - 3 * 3600000, f.dep_tz);
   return `<div class="fl" data-fl="${f.id}" role="button"><div class="flh"><span>${dLabel(d.date)}</span><b>${esc(f.no)}</b></div>
    <div class="flr"><div><b>${d.time}</b><span>${esc(f.from_n)}</span></div><i></i><div style="text-align:right"><b>${a.time}</b><span>${esc(f.to_n)}${a.date !== d.date ? " +1" : ""}</span></div></div>
-   <div class="flm">${f.mine ? `<div><span>Bron kodu</span><b>${f.pnr ? esc(f.pnr) : "yazılmayıb"}</b></div><div><span>Yer</span><b>${f.seat ? esc(f.seat) : "—"}</b></div>` : ""}<div><span>Hava limanında</span><b>${c.time}</b></div></div></div>`;
+   <div class="flm">${f.pnr ? `<div><span>Bron kodu</span><b>${esc(f.pnr)}</b></div>` : ""}${f.seat ? `<div><span>Yer</span><b>${esc(f.seat)}</b></div>` : ""}<div><span>Hava limanında</span><b>${c.time}</b></div></div></div>`;
 }
 const bindFl = () => $$("[data-fl]").forEach(x => x.onclick = () => flightView(S.flights.find(f => f.id === x.dataset.fl)));
 const flightsOn = date => { const l = myFl().filter(f => flT(f.dep, f.dep_tz).date === date || eDate(Date.parse(f.dep)) === date); return l.length ? `<div class="mt2"><b>Uçuşlarım</b>${l.map(f => flCard(f)).join("")}</div>` : ""; };
 function renderFlyCard() {
   const box = $("#flyCard"); if (!box) return; const now = Date.now(), next = myFl().find(f => Date.parse(f.arr) > now);
-  if (ME && !myFl().length) { box.innerHTML = `<div class="card mt chead"><div><b>Uçuşun hələ yoxdur</b><div class="sm mute">Yaz ki, xatırlatmalar vaxtında gəlsin.</div></div><button class="btn s pri" id="fcAdd">Əlavə et</button></div>`; $("#fcAdd").onclick = () => openMore("fly"); return; }
+  const need = !ME ? "" : !myFl().some(f => f.to_c === "LIS") && eNow().date <= "2026-12-27" ? "Gəliş" : !myFl().some(f => f.from_c === "LIS") && eNow().date <= TRIP.end ? "Qayıdış" : "";
+  if (need) { box.innerHTML = `<div class="card mt chead"><div><b>${need} uçuşunu yaz</b><div class="sm mute">Saatı kifayətdir, xatırlatma vaxtında gələcək.</div></div><button class="btn s pri" id="fcAdd">Yaz</button></div>`; $("#fcAdd").onclick = () => flightForm(); return; }
   box.innerHTML = next && Date.parse(next.dep) - now < 40 * 3600000 ? `<div class="mt">${flCard(next, true)}</div>` : ""; bindFl();
 }
 function flyScreen() {
@@ -1011,20 +1018,20 @@ function flightView(f) {
 }
 function flightForm(f) {
   if (!ME) return askWho();
-  const d = f ? flT(f.dep, f.dep_tz) : { date: ME === "Maksud" && !myFl().length ? "2026-12-27" : tripDay().d, time: "" }, a = f ? flT(f.arr, f.arr_tz) : { date: "", time: "" };
-  const from = f ? f.from_c : myFl().length ? "LIS" : "AMS", to = f ? f.to_c : myFl().length ? "AMS" : "LIS";
+  const d = f ? flT(f.dep, f.dep_tz) : { date: myFl().some(x => x.to_c === "LIS") ? "2027-01-02" : ME === "Maksud" ? "2026-12-27" : "2026-12-26", time: "" }, a = f ? flT(f.arr, f.arr_tz) : { date: "", time: "" };
+  const from = f ? f.from_c : myFl().some(x => x.to_c === "LIS") ? "LIS" : "AMS", to = f ? f.to_c : myFl().some(x => x.to_c === "LIS") ? "AMS" : "LIS";
   const opts = c => Object.entries(AIR).map(([k, v]) => `<option value="${k}" ${k === c ? "selected" : ""}>${v[0]} (${k})</option>`).join("") + (AIR[c] ? "" : `<option value="${esc(c)}" selected>${esc(c)}</option>`);
   $("#bigBox").innerHTML = `<h3>${f ? "Reysi düzəlt" : "Uçuş əlavə et"}</h3>
-   <div class="row"><label class="fld grow">Reys nömrəsi<input class="inp" id="ffN" maxlength="10" autocapitalize="characters" autocomplete="off" placeholder="KL1583" value="${f ? esc(f.no) : ""}"></label><label class="fld grow">Tarix<input class="inp" id="ffD" type="date" value="${d.date}"></label></div>
+   <div class="row"><label class="fld grow">Reys (istəyə görə)<input class="inp" id="ffN" maxlength="10" autocapitalize="characters" autocomplete="off" placeholder="KL1583" value="${f ? esc(f.no) : ""}"></label><label class="fld grow">Tarix<input class="inp" id="ffD" type="date" value="${d.date}"></label></div>
    <div class="row"><label class="fld grow">Haradan<select class="inp" id="ffF">${opts(from)}</select></label><label class="fld grow">Hara<select class="inp" id="ffT">${opts(to)}</select></label></div>
    <div class="row"><label class="fld grow">Uçuş saatı<input class="inp" id="ffA" type="time" value="${d.time}"></label><label class="fld grow">Eniş saatı<input class="inp" id="ffB" type="time" value="${a.time}"></label></div>
    <div class="sm dim" style="margin-top:6px">Biletdəki kimi, hər şəhərin yerli vaxtı ilə.</div>
-   <div class="row"><label class="fld grow">Bron kodu<input class="inp" id="ffP" maxlength="12" autocapitalize="characters" autocomplete="off" value="${f ? esc(f.pnr) : ""}"></label><label class="fld grow">Yer (varsa)<input class="inp" id="ffS" maxlength="6" autocapitalize="characters" autocomplete="off" value="${f ? esc(f.seat) : ""}"></label></div>
+   <div class="row"><label class="fld grow">Bron kodu (istəyə görə)<input class="inp" id="ffP" maxlength="12" autocapitalize="characters" autocomplete="off" value="${f ? esc(f.pnr) : ""}"></label><label class="fld grow">Yer (istəyə görə)<input class="inp" id="ffS" maxlength="6" autocapitalize="characters" autocomplete="off" value="${f ? esc(f.seat) : ""}"></label></div>
    <div class="row mt"><button class="btn pri grow" id="ffOk">Yadda saxla</button><button class="btn" id="ffX">Ləğv</button></div>`;
   openModal(); $("#ffX").onclick = closeModal;
   $("#ffOk").onclick = async () => {
-    const F = $("#ffF").value, T = $("#ffT").value, no = $("#ffN").value.trim(), dt = $("#ffD").value, t1 = $("#ffA").value, t2 = $("#ffB").value;
-    if (!no || !dt || !t1 || !t2) return toast("Reys, tarix və saatları yaz"); if (F === T) return toast("Haradan və hara eynidir");
+    const F = $("#ffF").value, T = $("#ffT").value, no = $("#ffN").value.trim() || "Uçuş", dt = $("#ffD").value, t1 = $("#ffA").value, t2 = $("#ffB").value;
+    if (!dt || !t1 || !t2) return toast("Tarixi və saatları yaz"); if (F === T) return toast("Haradan və hara eynidir");
     const z1 = AIR[F] ? AIR[F][1] : f.dep_tz, z2 = AIR[T] ? AIR[T][1] : f.arr_tz, dep = atISO(dt, t1, z1); let arr = atISO(dt, t2, z2);
     if (Date.parse(arr) <= Date.parse(dep)) arr = atISO(new Date(Date.parse(dt) + 86400000).toISOString().slice(0, 10), t2, z2);
     const row = { no, from_c: F, to_c: T, from_n: AIR[F] ? AIR[F][0] : f.from_n, to_n: AIR[T] ? AIR[T][0] : f.to_n, dep, arr, dep_tz: z1, arr_tz: z2, pnr: $("#ffP").value, seat: $("#ffS").value };

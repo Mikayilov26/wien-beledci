@@ -107,8 +107,8 @@ const byId = Object.fromEntries(POI.map(p => [p.id, p]));
 // ---------- plan. t = Lisbon time, tl = shown local time, n = what, s = short name for notifications, x = details, p = place,
 // k = main stop, opt = optional, who = only for these people, dep = [lat,lng] first stop from the hotel.
 // day: brief = morning note time (none = no note), eve = [title, text] sent 20:00 that evening, absent = not there yet ----------
-const FIVE = ["Asad", "Kəmalə", "Samir", "Səlmi", "Selin"], TWO = ["Ziya", "Maksud"];
-const PLAN0 = { v: 1, days: [
+const FIVE = ["Asad", "Kəmalə", "Samir", "Səlmi", "Selin"];
+const PLAN0 = { v: 2, days: [
  { d: "2026-12-26", city: "lis", w: "Şənbə", title: "Barselona üzərindən Lissabona", brief: "10:15", absent: ["Maksud"], tip: "Barselonada saat Bakıdan 3, Lissabonda 4 saat geridir.", items: [
   { t: "02:50", tl: "06:50", n: "Bakı → Barselona uçuşu", s: "Barselona uçuşu", x: "Hava limanında 03:50-də olun. Baqajı Barselonada götürəcəksiniz.", k: 1 },
   { t: "08:45", tl: "09:45", n: "Barselonaya gəliş, Terminal 2", x: "Şengenə giriş buradadır. Barmaq izi və üz şəkli götürülə bilər, növbə uzun ola bilər. Baqajı götürün, pulsuz avtobusla Terminal 1-ə keçin (~10 dəq)." },
@@ -169,9 +169,10 @@ const PLAN0 = { v: 1, days: [
   { t: "21:00", n: "Çamadanlar", x: "Sabah çıxış günüdür." } ] },
  { d: "2027-01-02", city: "lis", w: "Şənbə", title: "Yola düşmə günü", brief: "09:00", tip: "Hava limanına ən gec 3 saat əvvəl gəlin.", items: [
   { t: "09:30", n: "Səhər yeməyi və son pastel de nata", x: "Evə qutu götürmək olar, 1–2 gün qalır.", p: "mantaug" },
-  { t: "10:30", n: "Oteldən hava limanına", s: "hava limanına çıxış", x: "Hamı birlikdə gedə bilər: hər iki reys Terminal 1-dəndir.", p: "lisair", k: 1 },
+  { t: "10:30", n: "Oteldən hava limanına", s: "hava limanına çıxış", x: "Barselona və Amsterdam reysləri Terminal 1-dəndir. Maksud öz uçuş saatına baxsın.", p: "lisair", k: 1 },
   { t: "14:05", n: "Lissabon → Barselona uçuşu", s: "Barselona uçuşu", x: "17:05-də enirsiniz. Bakı reysi 3 yanvar 10:45-də, Terminal 2-dəndir.", k: 1, who: FIVE },
-  { t: "15:35", n: "Lissabon → Amsterdam uçuşu", s: "Amsterdam uçuşu", x: "19:30-da enirsiniz.", k: 1, who: TWO } ] },
+  { t: "15:35", n: "Lissabon → Amsterdam uçuşu", s: "Amsterdam uçuşu", x: "19:30-da enirsən.", k: 1, who: ["Ziya"] },
+  { t: "15:36", tl: "—", n: "Sənin uçuşun", x: "Saatını “Uçuşlarım” bölməsinə yaz, burada görünəcək.", who: ["Maksud"], fly: 1 } ] },
 ] };
 
 // ---------- food: what to eat. pork / alc = shown clearly ----------
