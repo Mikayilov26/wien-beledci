@@ -5,7 +5,7 @@ const PEOPLE = Object.values(FAM).flat();
 const famOf = p => Object.keys(FAM).find(f => FAM[f].includes(p)) || "";
 const famPl = (f, c) => f === "Şirin" ? f + "lər" + ({ a: "ə", n: "in" }[c] || "") : f + "lar" + ({ a: "a", n: "ın" }[c] || "");
 const TZ = "Europe/Lisbon";
-const VERSION = "1";
+const VERSION = "2";
 
 /* ---------- utils ---------- */
 const $ = s => document.querySelector(s);
@@ -677,7 +677,7 @@ $("#lsGo").onclick = listenTr;
 async function listenTr() {
   const q = $("#lsIn").value.trim(); if (!q) return; useTrack("listen");
   const o = $("#lsOut"); o.hidden = false; o.innerHTML = `<span class="spin"></span>`;
-  try { const j = await api("gt", { q, sl: "auto", tl: "az" }); o.innerHTML = `<div class="sm mute">${esc(q)}</div><b style="font-size:20px;display:block;margin-top:6px">${esc(j.text)}</b><div class="row mt"><button class="btn s" id="lsSp">🔊 Azərbaycanca dinlə</button><button class="btn s" id="lsReply">↩︎ Cavab ver</button></div>`; $("#lsSp").onclick = () => speak(j.text, "az"); $("#lsReply").onclick = () => { setTrTo(lsLang === "en" ? "en" : "pt-PT"); $$("#trMode button")[0].click(); $("#trIn").value = ""; $("#trIn").focus(); }; }
+  try { const j = await api("gt", { q, sl: lsLang === "en" ? "en" : "pt", tl: "az" }); o.innerHTML = `<div class="sm mute">${esc(q)}</div><b style="font-size:20px;display:block;margin-top:6px">${esc(j.text)}</b><div class="row mt"><button class="btn s" id="lsSp">🔊 Azərbaycanca dinlə</button><button class="btn s" id="lsReply">↩︎ Cavab ver</button></div>`; $("#lsSp").onclick = () => speak(j.text, "az"); $("#lsReply").onclick = () => { setTrTo(lsLang === "en" ? "en" : "pt-PT"); $$("#trMode button")[0].click(); $("#trIn").value = ""; $("#trIn").focus(); }; }
   catch (e) { o.textContent = aiErr(e); }
 }
 
@@ -1313,7 +1313,8 @@ function handleGo(go) { if (go === "plan") goView("plan"); else if (go === "map"
 function boot2() {
   renderHome(); renderBell(); renderLoc(); sync(); loadRates(); loadWx(); pushCheck(); autoGPS(); useTrack("open"); checkVersion();
   const m = location.search.match(/[?&]go=([a-z]+)/); if (m) { handleGo(m[1]); }
-  if (/[?&](k|u)=/.test(location.search)) history.replaceState(null, "", location.pathname);
+  // in Safari the personal link stays in the address, so “Add to Home Screen” saves it inside the icon
+  if (isStandalone() && /[?&](k|u)=/.test(location.search)) history.replaceState(null, "", location.pathname);
   setInterval(() => { if (!document.hidden && !userBusy()) { renderHero(); renderStrip(); } }, 60000);
 }
 let touchAt = 0; document.addEventListener("touchstart", () => touchAt = Date.now(), { passive: true });
