@@ -5,7 +5,7 @@ const PEOPLE = Object.values(FAM).flat();
 const famOf = p => Object.keys(FAM).find(f => FAM[f].includes(p)) || "";
 const famPl = (f, c) => f === "Şirin" ? f + "lər" + ({ a: "ə", n: "in" }[c] || "") : f + "lar" + ({ a: "a", n: "ın" }[c] || "");
 const TZ = "Europe/Lisbon";
-const VERSION = "3";
+const VERSION = "4";
 
 /* ---------- utils ---------- */
 const $ = s => document.querySelector(s);
@@ -631,12 +631,12 @@ let trTo = LS.get("trTo", "pt-PT");
 const TRL = { "pt-PT": "portuqalca", en: "ingiliscə" };
 function setTrTo(l) { trTo = l; LS.set("trTo", l); $$("#trTo [data-l]").forEach(x => x.classList.toggle("on", x.dataset.l === l)); $("#trGo").textContent = "→ " + TRL[l]; }
 $$("#trTo [data-l]").forEach(b => b.onclick = () => setTrTo(b.dataset.l));
-async function sayTranslate(q, auto) {
+async function sayTranslate(q, auto, sl) {
   q = String(q || "").trim(); if (!q) return; useTrack(auto ? "trvoice" : "tr");
   const to = trTo, card = t => `<div class="card mt">${t}</div>`;
   $("#trOut").innerHTML = loading("Tərcümə edirəm…");
   try {
-    const j = await api("gt", { q, sl: "auto", tl: to });
+    const j = await api("gt", { q, sl: sl || (/[əxq]/i.test(q) || sayLang === "az-AZ" ? "az" : "tr"), tl: to });
     let pr = "";
     if (to === "pt-PT") { try { const t = await ai({ mode: "translit", max_tokens: 120, prompt: `Bu portuqalca (Portuqaliya) ifadənin oxunuşunu yalnız Azərbaycan hərfləri ilə yaz (heç nə əlavə etmə): ${j.text}` }); pr = t.trim().split("\n")[0]; } catch (e2) {} }
     $("#trOut").innerHTML = card(`<div class="sm mute">🙋 ${esc(q)}</div><div class="ar mt">${esc(j.text)}</div>${pr ? `<div class="sm mute mt">🗣 ${esc(pr)}</div>` : ""}<div class="row mt"><button class="btn grow" id="trSp">🔊 Yenə səsləndir</button><button class="btn grow" id="trBig">⛶ Göstər</button></div>`);
@@ -646,24 +646,33 @@ async function sayTranslate(q, auto) {
 }
 $("#trF").onsubmit = e => { e.preventDefault(); sayTranslate($("#trIn").value, false); };
 // 🎤 we speak Azerbaijani → it is translated and read aloud in Portuguese / English
-let saRec = null;
-function startSay(lang) {
+let saRec = null, saMiss = 0, sayLang = LS.get("sayLang", "az-AZ");
+const SAY = { "az-AZ": "Bas və azərbaycanca danış, tərcüməni səsli oxuyacam", "tr-TR": "Bas ve Türkçe konuş, tərcüməni səsli oxuyacam" };
+function setSay(l) { sayLang = l; LS.set("sayLang", l); $$("#saLang [data-sl]").forEach(x => x.classList.toggle("on", x.dataset.sl === l)); if (!saRec) $("#saHint").textContent = SAY[l]; }
+$$("#saLang [data-sl]").forEach(b => b.onclick = () => { saMiss = 0; if (saRec) { try { saRec.abort(); } catch (e) {} } setSay(b.dataset.sl); });
+function startSay() {
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!SR) return toast("Bu telefonda səs tanıma yoxdur — mətni yaz");
   if (saRec) { try { saRec.stop(); } catch (e) {} return; }
-  let got = "", failed = false;
-  saRec = new SR(); saRec.lang = lang; saRec.interimResults = true; saRec.continuous = false;
-  $("#saMic").classList.add("on"); $("#saHint").textContent = "Dinləyirəm… danış";
-  saRec.onresult = e => { got = Array.from(e.results).map(r => r[0].transcript).join(" "); $("#trIn").value = got; };
-  saRec.onerror = e => { failed = true; if (lang === "az-AZ" && /language-not-supported|no-speech|network/.test(e.error || "")) { LS.set("sayLang", "tr-TR"); } else if (e.error === "not-allowed") toast("Mikrofon icazəsi lazımdır: Ayarlar → Safari → Mikrofon"); };
-  saRec.onend = () => {
-    $("#saMic").classList.remove("on"); $("#saHint").textContent = "Bas və azərbaycanca danış — tərcüməni səsli oxuyacam"; saRec = null;
-    if (got.trim()) sayTranslate(got, true);
-    else if (failed && lang === "az-AZ") startSay("tr-TR"); // iPhone may not know Azerbaijani: Turkish recognition understands it well
+  stopSpeak();
+  let got = "", err = ""; const lang = sayLang, rec = saRec = new SR();
+  rec.lang = lang; rec.interimResults = true; rec.continuous = false;
+  $("#saMic").classList.add("on"); $("#saHint").textContent = lang === "tr-TR" ? "Dinliyorum… konuş" : "Dinləyirəm… danış";
+  rec.onresult = e => { got = Array.from(e.results).map(r => r[0].transcript).join(" "); $("#trIn").value = got; };
+  rec.onerror = e => { err = e.error || "error"; };
+  rec.onend = () => {
+    saRec = null; $("#saMic").classList.remove("on"); $("#saHint").textContent = SAY[sayLang];
+    if (got.trim()) { saMiss = 0; return sayTranslate(got, true, lang.slice(0, 2)); }
+    if (err === "aborted") return;
+    if (err === "not-allowed") return toast("Mikrofon icazəsi lazımdır: Ayarlar → Safari → Mikrofon", 4000);
+    if (err === "network") return toast("İnternet zəifdir, yenidən cəhd et");
+    // the phone does not know Azerbaijani (or heard nothing twice) → switch to Turkish
+    if (lang === "az-AZ" && ((err && err !== "no-speech") || ++saMiss >= 2)) { saMiss = 0; setSay("tr-TR"); return toast("Azərbaycanca alınmadı. Mikrofona bas və türkcə danış", 4500); }
+    toast("Eşidə bilmədim, yenidən cəhd et");
   };
-  try { saRec.start(); } catch (e) { saRec = null; $("#saMic").classList.remove("on"); }
+  try { rec.start(); } catch (e) { saRec = null; $("#saMic").classList.remove("on"); $("#saHint").textContent = SAY[sayLang]; }
 }
-$("#saMic").onclick = () => startSay(LS.get("sayLang", "az-AZ"));
+$("#saMic").onclick = startSay; setSay(sayLang);
 $$("#trMode button").forEach(b => b.onclick = () => { $$("#trMode button").forEach(x => x.classList.toggle("on", x === b)); $("#trSay").hidden = b.dataset.m !== "say"; $("#trListen").hidden = b.dataset.m === "say"; });
 let lsLang = "pt-PT";
 $$("#lsSrc [data-l]").forEach(b => b.onclick = () => { lsLang = b.dataset.l; $$("#lsSrc [data-l]").forEach(x => x.classList.toggle("on", x === b)); });

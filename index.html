@@ -295,7 +295,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--nile);outline-offse
       <div class="seg" id="trMode"><button data-m="say" class="on">Mən deyirəm</button><button data-m="listen">Onlar deyir</button></div>
       <div id="trSay">
         <div class="chips mt" id="trTo"><span class="sm mute" style="align-self:center">Nəyə:</span><button class="chip on" data-l="pt-PT">Portuqalca</button><button class="chip" data-l="en">İngiliscə</button></div>
-        <div class="card mt" style="text-align:center"><button class="mic" id="saMic" aria-label="Danış">🎤</button><div class="sm mute" id="saHint" style="margin-top:8px">Bas və azərbaycanca danış — tərcüməni səsli oxuyacam</div></div>
+        <div class="card mt" style="text-align:center"><div class="chips" style="justify-content:center;margin-bottom:12px" id="saLang"><span class="sm mute" style="align-self:center">Danışıram:</span><button class="chip on" data-sl="az-AZ">Azərbaycanca</button><button class="chip" data-sl="tr-TR">Türkçe</button></div><button class="mic" id="saMic" aria-label="Danış">🎤</button><div class="sm mute" id="saHint" style="margin-top:8px">Bas və azərbaycanca danış — tərcüməni səsli oxuyacam</div></div>
         <form class="ask" id="trF"><input class="inp" id="trIn" placeholder="…və ya yaz / axtar: neçəyədir, tualet" autocomplete="off" autocapitalize="off"><button class="btn pri" id="trGo">→ portuqalca</button></form>
         <div id="trOut"></div>
         <div class="chips mt" id="phrGroups"></div>
@@ -326,7 +326,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--nile);outline-offse
 <div class="modal" id="bigModal" style="align-items:center"><div class="box" style="border-radius:24px;margin:16px" id="bigBox"></div></div>
 <div class="toast" id="toast"></div>
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js" defer></script>
-<script src="data.js?v=3"></script>
-<script src="app.js?v=3"></script>
+<script src="data.js?v=4"></script>
+<script src="app.js?v=4"></script>
 </body>
 </html>
