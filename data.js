@@ -1,5 +1,5 @@
 /* Lissabon Bələdçi — static data: places, plan, food, phrases, stories, info. No bookings, codes or hotel here (repo is public). */
-const TRIP = { start: "2026-12-26", end: "2027-01-02" };
+const TRIP = { start: "2026-12-26", end: "2027-01-03" };
 const FAM = { "Şirin": ["Asad", "Kəmalə", "Ziya"], "Məmmədov": ["Samir", "Səlmi", "Maksud", "Selin"] };
 const CENTER = { id: "hotel", name: "Mərkəz (Rossio)", lat: 38.7138, lng: -9.13937, none: true, city: "lis", addr: "", phone: "" };
 const CITY = {
@@ -8,6 +8,7 @@ const CITY = {
   cas: { az: "Kaşkayş", lat: 38.6979, lng: -9.4215, bb: [38.67, 38.8, -9.52, -9.36], e: "🌊" },
   far: { az: "Faro", lat: 37.0165, lng: -7.9352, bb: [36.94, 37.07, -8.04, -7.86], e: "⛵" },
   alg: { az: "Alqarve", lat: 37.0891, lng: -8.2479, bb: [36.94, 37.4, -9.02, -7.38], e: "🏖" },
+  bcn: { az: "Barselona", lat: 41.3866, lng: 2.1694, bb: [41.25, 41.48, 1.95, 2.3], e: "🇪🇸", tz: "Europe/Madrid" },
 };
 const CAT = {
   gor: { az: "Görməli", c: "#1D4E9E", e: "🏛" }, menzere: { az: "Mənzərə", c: "#D9822B", e: "🌇" }, yemek: { az: "Restoran", c: "#C8374B", e: "🍽" },
@@ -94,9 +95,21 @@ const P = [
  ["lagosc","Laquş köhnə mərkəzi (Lagos)","gor","alg",37.1021,-8.6731,"Divarlı köhnə dənizçi şəhəri, piyada küçələr, balıq restoranları."],
  ["tavira","Tavira","gor","alg",37.1254,-7.65126,"Çay kənarında ağ evlər, köhnə körpü, qala bağı. Alqarvenin ən zərif şəhərciyi."],
  ["albuf","Albufeira, Praia dos Pescadores","deniz","alg",37.0866,-8.2519,"Köhnə mərkəzin altındakı çimərlik."],
+ ["bcnt1","Barselona hava limanı, Terminal 1","yol","bcn",41.2876,2.07297,"Vueling buradan uçur və bura enir. Mərkəzə taksi ~30 dəq."],
+ ["bcnt2","Barselona hava limanı, Terminal 2","yol","bcn",41.30449,2.07997,"AZAL buradan uçur. Terminal 1-dən pulsuz avtobus ~10 dəq."],
+ ["batllo","Passeig de Gràcia və Casa Batlló","gor","bcn",41.3917,2.16492,"Qaudinin əjdaha damlı evi və bayram işıqları ilə bəzənmiş prospekt. Çöldən baxmaq pulsuzdur."],
+ ["sagrada","Sagrada Família","gor","bcn",41.40363,2.17436,"Qaudinin 1882-ci ildən tikilən məbədi. Axşam çöldən işıqlandırılmış halda gözəldir."],
+ ["gotic","Qotik məhəllə və kafedral","gor","bcn",41.38396,2.1762,"Orta əsr küçələri, düz və piyada."],
+ ["rgaudi","Gaudi (Eixample)","yemek","bcn",41.39564,2.1624,"Casa Milà-nın yanında paelya və dəniz məhsulları. Passeig de Gràcia gəzintisi üçün əlverişli."],
+ ["canribes","Can Ribes","yemek","bcn",41.39438,2.18155,"Paelya və tapas, bütün gün açıqdır."],
+ ["miro","La Terraza Miró","yemek","bcn",41.37744,2.14608,"Plaça Espanya və Sants arasında tapas və paelya, hava limanı yoluna yaxın."],
+ ["arabiya","Al Arabiya (halal)","yemek","bcn",41.37957,2.17626,"Mərkəzdə halal ərəb mətbəxi, gec saata qədər."],
+ ["xurreria","Xurreria Manuel San Román","sirin","bcn",41.38224,2.17511,"Qotik məhəllədə isti çurros və şokolad."],
 ];
 const ALL = "00:00-24:00";
 const EX = {
+ batllo: { free: 1, ease: 1 }, sagrada: { h: ["09:00-20:00","09:00-20:00","09:00-20:00","09:00-20:00","09:00-20:00","09:00-18:00","10:30-18:00"], ease: 1 }, gotic: { free: 1, ease: 1 },
+ rgaudi: { h: "11:00-23:00", eu: 2, tel: "+34932153237" }, canribes: { h: "09:00-24:00", eu: 2, tel: "+34936794123" }, miro: { h: "12:30-24:00", eu: 2, tel: "+34658738888" }, arabiya: { h: "12:00-24:00", eu: 2, halal: 1, tel: "+34933025955" }, xurreria: { h: "08:15-22:00", tel: "+34933187691" },
  amor: { h: "12:00-22:30", eu: 2, tel: "+351213830827" }, greens: { h: "08:30-24:00", eu: 2, tel: "+351923217520" },
  fpier: { h: "09:00-18:00", ease: 1, tel: "+351918720002", en: "Oturaq gəzinti. Küləkli gündə turlar ləğv oluna bilər." }, bivar: { free: 1, ease: 1 }, farold: { free: 1, ease: 1, en: "Düzdür, amma daş döşəmə hamar deyil." },
  farose: { h: ["10:00-18:00","10:00-18:00","10:00-18:00","10:00-18:00","10:00-18:00","09:30-15:00",null], ease: 2, en: "Qüllədə dar pilləkən var, kilsənin özü rahatdır.", tel: "+351289823018" },
@@ -136,7 +149,7 @@ const byId = Object.fromEntries(POI.map(p => [p.id, p]));
 // k = main stop, opt = optional, who = only for these people, dep = [lat,lng] first stop from the hotel.
 // day: brief = morning note time (none = no note), eve = [title, text] sent 20:00 that evening, absent = not there yet ----------
 const FIVE = ["Asad", "Kəmalə", "Samir", "Səlmi", "Selin"];
-const PLAN0 = { v: 3, days: [
+const PLAN0 = { v: 4, days: [
  { d: "2026-12-26", city: "lis", w: "Şənbə", title: "Barselona üzərindən Lissabona", brief: "10:15", absent: ["Maksud"], tip: "Barselonada saat Bakıdan 3, Lissabonda 4 saat geridir.", items: [
   { t: "02:50", tl: "06:50", n: "Bakı → Barselona uçuşu", s: "Barselona uçuşu", x: "Hava limanında 03:50-də olun. Baqajı Barselonada götürəcəksiniz.", k: 1 },
   { t: "08:45", tl: "09:45", n: "Barselonaya gəliş, Terminal 2", x: "Şengenə giriş buradadır. Barmaq izi və üz şəkli götürülə bilər, növbə uzun ola bilər. Baqajı götürün, pulsuz avtobusla Terminal 1-ə keçin (~10 dəq)." },
@@ -190,19 +203,26 @@ const PLAN0 = { v: 3, days: [
   { t: "20:00", n: "Yeni il şam yeməyi", s: "bayram şamı", x: "Rezervsiz yer tapmaq çətindir. Rezervi “Biletlər” bölməsinə yazın, vaxtında xatırladılacaq.", k: 1 },
   { t: "22:00", n: "Manuel Bivar bağında konsert", x: "Giriş pulsuzdur. Qayıdanda taksi çətin ola bilər, otelə piyada yolu əvvəlcədən yoxlayın.", p: "bivar" },
   { t: "23:58", tl: "00:00", n: "Atəşfəşanlıq", x: "Sonra Karetus konserti, 01:30-dək.", p: "bivar" } ] },
- { d: "2027-01-01", city: "alg", w: "Cümə", title: "Sakit gün: Tavira", brief: "10:30", pt: [37.1254, -7.6513], eve: ["Sabah 07:30 çıxış", "Farodan Lissabon hava limanına ~2 saat 45 dəqiqədir. Çamadanları bu axşam yığın."], tip: "Bayram günüdür, çox yer bağlıdır. Nahar yerini zənglə yoxlayın.", items: [
-  { t: "11:30", n: "Gec səhər yeməyi", x: "Açıq olanı seçin." },
-  { t: "13:00", n: "Tavira", s: "Tavira gəzintisi", x: "Farodan maşınla ~35 dəq. Çay kənarı, köhnə körpü, ağ evlər.", p: "tavira", k: 1 },
-  { t: "14:00", n: "Çay kənarında nahar", s: "nahar", x: "Tavira ahtapotu ilə məşhurdur.", p: "tavira", k: 1 },
-  { t: "17:00", n: "Albufeirada gün batımı konserti", x: "Carolina Deslandes, çimərlikdə, pulsuz. Farodan ~40 dəq.", p: "albuf", opt: 1 },
-  { t: "19:30", n: "Vida şamı", s: "vida şamı", x: "Hamının birlikdə son axşamı. LODO və ya otelə yaxın yer, əvvəlcədən zəng edin.", p: "lodo", k: 1 },
-  { t: "21:00", n: "Çamadanlar", x: "Sabah 07:30-da çıxış." } ] },
- { d: "2027-01-02", city: "lis", w: "Şənbə", title: "Yola düşmə günü", fly: "Farodan çıxış 07:30.", tip: "Farodan hava limanına ~2 saat 45 dəqiqədir. Tıxac üçün ehtiyat vaxt qoyulub.", items: [
-  { t: "07:30", n: "Faro → Lissabon hava limanı", s: "Farodan çıxış", x: "7 yerlik maşını bir gün əvvəl təsdiqləyin. Səhər yeməyini özünüzlə götürün.", k: 1 },
-  { t: "10:30", n: "Hava limanı, Terminal 1", x: "Barselona və Amsterdam reysləri Terminal 1-dəndir. Maksud öz uçuş saatına baxsın.", p: "lisair" },
-  { t: "14:05", n: "Lissabon → Barselona uçuşu", s: "Barselona uçuşu", x: "17:05-də enirsiniz. Bakı reysi 3 yanvar 10:45-də, Terminal 2-dəndir.", k: 1, who: FIVE },
+ { d: "2027-01-01", city: "lis", w: "Cümə", title: "Faro → Lissabon", brief: "10:00", pt: [38.7139, -9.1394], tip: "Bayram günüdür: çox yer bağlıdır və yollar sakitdir. Lissabon oteli hələ dəqiqləşir, çox güman ki, əvvəlki oteldir.", items: [
+  { t: "10:30", n: "Gec səhər yeməyi, çamadanlar", x: "Otaqdan çıxış adətən 12:00-dəkdir.", p: "chelsea" },
+  { t: "12:00", n: "Faro → Lissabon", s: "Farodan çıxış", x: "Maşınla ~2 saat 45 dəq, qatarla 3–3,5 saat. Qatar tətili 06:00-da bitir, amma reysi cp.pt saytında yoxlayın.", k: 1 },
+  { t: "15:00", n: "Otelə yerləşmə, istirahət", s: "otelə yerləşmə", p: "hotel", k: 1 },
+  { t: "16:30", n: "Lissabon Okeanariumu", x: "Bu gün 11:00–20:00 açıqdır, tam düz və örtülüdür. ~2 saat.", p: "oceanario", opt: 1 },
+  { t: "19:30", n: "Vida şamı", s: "vida şamı", x: "Hamının birlikdə son axşamı. Bayram günü olduğu üçün əvvəlcədən zəng edin.", p: "cataplana", k: 1 },
+  { t: "21:30", n: "Çamadanlar", x: "Sabah uçuş günüdür." } ] },
+ { d: "2027-01-02", city: "lis", w: "Şənbə", title: "Yola düşmə günü", brief: "09:00", tip: "Hava limanına ən gec 3 saat əvvəl gəlin.", items: [
+  { t: "09:00", n: "Səhər yeməyi, otaqdan çıxış" },
+  { t: "10:30", n: "Oteldən hava limanına", s: "hava limanına çıxış", x: "Taksi ~20 dəq. Barselona və Amsterdam reysləri Terminal 1-dəndir. Maksud öz uçuş saatına baxsın.", p: "lisair", k: 1 },
+  { t: "14:05", n: "Lissabon → Barselona uçuşu", s: "Barselona uçuşu", x: "Barselonaya 17:05-də enirsiniz, Terminal 1.", k: 1, who: FIVE },
   { t: "15:35", n: "Lissabon → Amsterdam uçuşu", s: "Amsterdam uçuşu", x: "19:30-da enirsən.", k: 1, who: ["Ziya"] },
-  { t: "15:36", tl: "—", n: "Sənin uçuşun", x: "Saatını “Uçuşlarım” bölməsinə yaz, burada görünəcək.", who: ["Maksud"], fly: 1 } ] },
+  { t: "15:36", tl: "—", n: "Sənin uçuşun", x: "Saatını “Uçuşlarım” bölməsinə yaz, burada görünəcək.", who: ["Maksud"], fly: 1 },
+  { t: "16:05", tl: "17:05", n: "Barselonaya gəliş", x: "Çamadanları götürün, taksi mərkəzə ~30 dəq.", p: "bcnt1", who: FIVE },
+  { t: "17:30", tl: "18:30", n: "Otelə yerləşmə, Barselona", x: "Otel seçilən kimi burada görünəcək.", p: "hotel", who: FIVE },
+  { t: "19:00", tl: "20:00", n: "Şam yeməyi: paelya", x: "Şənbə axşamıdır, 5 nəfərlik masanı əvvəlcədən götürün. Otelə yaxın istəyirsinizsə, “Yemək” bölməsinə baxın.", p: "rgaudi", who: FIVE },
+  { t: "20:15", tl: "21:15", n: "Passeig de Gràcia bayram işıqları", x: "Casa Batlló və Casa Milà yan-yanadır, ~20 dəqiqəlik düz gəzinti.", p: "batllo", opt: 1, who: FIVE } ] },
+ { d: "2027-01-03", city: "bcn", w: "Bazar", title: "Bakıya qayıdış", fly: "Oteldən çıxış 07:15.", absent: ["Ziya", "Maksud"], tip: "Erkən çıxışdır: çamadanları axşamdan yığın, taksini axşamdan sifariş edin. AZAL Terminal 2-dəndir.", items: [
+  { t: "06:15", tl: "07:15", n: "Oteldən hava limanına", x: "Taksi ~30 dəq, 5 nəfər və çamadanlar üçün böyük maşın istəyin. Terminal 2.", p: "bcnt2", k: 1 },
+  { t: "09:45", tl: "10:45", n: "Barselona → Bakı uçuşu", x: "Bakıya 19:00-da enirsiniz.", k: 1 } ] },
 ] };
 
 // ---------- food: what to eat. pork / alc = shown clearly ----------
@@ -260,8 +280,8 @@ const TICKETS = {
 };
 const TODO = [
  ["fado", "Fado axşamı, 27 dekabr 20:00", "2026-12-27"], ["pena", "Pena sarayı bileti, 28 dekabr 10:30", "2026-12-28"], ["jeronimos", "Jeronimuş bileti, 29 dekabr 10:00", "2026-12-29"],
- ["farohotel", "Faro oteli, 29 dekabrdan", "2026-12-29"], ["faroyol", "Faroya yol: 7 yerlik maşın və ya qatar bileti", "2026-12-29", "https://www.cp.pt/passageiros/en", "Qatar bileti"], ["fpier", "Ria Formosa qayıq turu, 30 dekabr 10:30", "2026-12-30"],
- ["nye", "Yeni il şamı Faroda, 31 dekabr 20:00", "2026-12-31"], ["geri", "2 yanvar 07:30, Farodan hava limanına maşın", "2026-12-31"],
+ ["farohotel", "Faro oteli, 29 dekabr – 1 yanvar", "2026-12-29"], ["faroyol", "Faroya gediş və 1 yanvar qayıdış: maşın və ya qatar", "2026-12-29", "https://www.cp.pt/passageiros/en", "Qatar bileti"], ["fpier", "Ria Formosa qayıq turu, 30 dekabr 10:30", "2026-12-30"],
+ ["nye", "Yeni il şamı Faroda, 31 dekabr 20:00", "2026-12-31"], ["lisotel2", "Lissabon oteli, 1–2 yanvar", "2027-01-01"], ["bcnotel", "Barselona oteli, 2–3 yanvar (5 nəfər)", "2027-01-01"], ["rgaudi", "Barselonada şam, 2 yanvar 20:00 (5 nəfər)", "2027-01-01"],
 ];
 const INFO_HTML = `<div class="info">
 <div class="card warn"><h3>Bilməli olduğunuz 5 şey</h3><ul>
@@ -275,7 +295,8 @@ const INFO_HTML = `<div class="info">
 <li><b>Metro və avtobus:</b> bir gediş 1,90 €, 24 saat 7,25 €. Sintra və Kaşkayş qatarı daxil 24 saatlıq bilet 11,40 €. Hər nəfərə ayrı kart lazımdır.</li>
 <li><b>Glória, Bica və Lavra funikulyorları, Santa Justa lifti bağlıdır.</b> Graça funikulyoru işləyir (07:00–21:00).</li>
 <li>Hava limanından mərkəzə taksi ~20–30 dəq.</li></ul></div>
-<div class="card"><h3>Lissabon ↔ Faro</h3><ul><li><b>Maşın:</b> ~280 km, 2 saat 30–45 dəq. 7 nəfər və çamadanlar üçün ən rahatıdır.</li><li><b>Qatar:</b> Lissabon Oriente – Faro, 3–3,5 saat, günə 5 reys, ~23–31 €.</li><li><b>2 yanvar:</b> uçuşlar Lissabondandır, ona görə Farodan 07:30-da çıxın.</li></ul></div>
+<div class="card"><h3>Lissabon ↔ Faro</h3><ul><li><b>Maşın:</b> ~280 km, 2 saat 30–45 dəq. 7 nəfər və çamadanlar üçün ən rahatıdır.</li><li><b>Qatar:</b> Lissabon Oriente – Faro, 3–3,5 saat, günə 5 reys, ~23–31 €.</li><li><b>Qayıdış:</b> 1 yanvar günorta.</li></ul></div>
+<div class="card"><h3>Barselona, 2–3 yanvar</h3><ul><li>Gəliş Terminal 1, Bakı reysi <b>Terminal 2</b>.</li><li>Saat Lissabondan <b>1 saat irəlidir</b>.</li><li>Portuqalca yox, ispanca danışılır. “Tərcümə”də İspanca seçin.</li><li>Cibgirlərə diqqət: La Rambla, metro və stansiyalar.</li></ul></div>
 <div class="card"><h3>Pul</h3><ul><li>Avro. Kart demək olar hər yerdə keçir, kiçik kafelər üçün 30–50 € nağd saxlayın.</li><li>Terminal soruşsa, həmişə <b>EUR</b> seçin, manat yox.</li><li>Bahşiş məcburi deyil: razı qalsanız 5–10%.</li><li>Bankomat üçün “Multibanco” yazılanı seçin, “Euronet” bahadır.</li></ul></div>
 <div class="card"><h3>Saat və hava</h3><ul><li>Lissabon Bakıdan <b>4 saat</b>, Barselona və Amsterdam <b>3 saat</b> geridir.</li><li>Gündüz ~15°, gecə ~8°, yağış tez-tez olur. Yığılan çətir və su keçirməyən gödəkçə götürün.</li><li>Gün ~17:20-də batır.</li></ul></div>
 <div class="card"><h3>Yemək vaxtları</h3><ul><li>Nahar 12:30–15:00, şam 19:30-dan sonra. Arada çox mətbəx bağlı olur.</li><li>7 nəfərlə restorana həmişə rezerv edin.</li></ul></div>

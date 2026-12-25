@@ -5,7 +5,7 @@ const PEOPLE = Object.values(FAM).flat();
 const famOf = p => Object.keys(FAM).find(f => FAM[f].includes(p)) || "";
 const famPl = (f, c) => f === "Şirin" ? f + "lər" + ({ a: "ə", n: "in" }[c] || "") : f + "lar" + ({ a: "a", n: "ın" }[c] || "");
 const TZ = "Europe/Lisbon";
-const VERSION = "6";
+const VERSION = "7";
 
 /* ---------- utils ---------- */
 const $ = s => document.querySelector(s);
@@ -45,7 +45,7 @@ function atISO(date, time, tz) {
   return new Date(t).toISOString();
 }
 function openState(p) {
-  const now = eNow(); let h;
+  const now = eNow(Date.now(), CITY[p.city] && CITY[p.city].tz); let h;
   if (p.hol && now.date in p.hol) h = p.hol[now.date];
   else if (now.date === "2026-12-31" || now.date === "2027-01-01") return p.h ? { hol: true, open: true, txt: "Bayram günü, saatı yoxlayın" } : null;
   else { if (!p.h) return null; h = Array.isArray(p.h) ? p.h[now.wd] : p.h; }
@@ -80,13 +80,17 @@ const PDAYS = () => PLAN().days.filter(d => !(d.absent || []).includes(ME));
 const forMe = it => !it.who || !ME || it.who.includes(ME);
 const dayOf = date => PLAN().days.find(d => d.d === date);
 function tripDay() { const n = eNow().date, days = PDAYS(); if (n < days[0].d) return days[0]; if (n > days[days.length - 1].d) return days[days.length - 1]; return days.find(d => d.d === n) || days[0]; }
-const curCity = () => (meHere() ? cityOf(S.me) : tripDay().city);
+const curCity = () => (meHere() ? cityOf(S.me) : curCityPlan());
 // the group changes hotels: pick the one for today; until the next is booked there is simply no hotel after check-out
-const HOTELS = () => { const l = [], h = S.hotel; if (h && h.name) { l.push(h); if (h.next && h.next.name) l.push(h.next); } return l.map(x => Object.assign({ cat: "hotel", city: "lis", phone: "", addr: "", d: "" }, x, { id: "hotel" })); };
+const HOTELS = () => { const h = S.hotel; return (h && h.name ? [h].concat(h.more || []) : []).filter(x => x && x.name).map(x => Object.assign({ cat: "hotel", city: "lis", phone: "", addr: "", d: "" }, x, { id: "hotel" })); };
+const cityCenter = c => c === "lis" ? CENTER : Object.assign({}, CENTER, { name: `Mərkəz (${CITY[c].az})`, city: c, lat: CITY[c].lat, lng: CITY[c].lng });
 function hotel() {
-  const n = eNow(), l = HOTELS();
-  return l.find(h => !h.to || n.date < h.to || (n.date === h.to && n.time < "14:30")) || (tripDay().city === "lis" ? CENTER : Object.assign({}, CENTER, { name: "Mərkəz (" + CITY[tripDay().city].az + ")", city: tripDay().city, lat: CITY[tripDay().city].lat, lng: CITY[tripDay().city].lng }));
+  const n = eNow(), l = HOTELS(), go = PDAYS()[0].d, d = n.date < go ? go : n.date;
+  const now = l.filter(h => !h.who || !ME || h.who.includes(ME)).filter(h => (!h.from || d >= h.from) && (!h.to || d < h.to || (d === h.to && n.time < "14:30")));
+  return now[now.length - 1] || cityCenter(curCityPlan());
 }
+const curCityPlan = () => { const n = eNow(), d = tripDay(); return d.d === "2027-01-02" && n.date === d.d && n.time >= "14:30" && FIVE.includes(ME) ? "bcn" : d.city; };
+const tripEnd = () => { const l = PDAYS(); return l[l.length - 1].d; };
 Object.defineProperty(byId, "hotel", { get: hotel, enumerable: false });
 
 /* ---------- money: EUR base, shown with AZN ---------- */
@@ -109,7 +113,7 @@ async function loadWx() {
   try {
     const o = { ts: Date.now() };
     await Promise.all(Object.entries(CITY).map(async ([k, c]) => {
-      const j = await (await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${c.lat}&longitude=${c.lng}&daily=weathercode,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunset&current=temperature_2m,weathercode&timezone=Europe%2FLisbon&forecast_days=10`)).json();
+      const j = await (await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${c.lat}&longitude=${c.lng}&daily=weathercode,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunset&current=temperature_2m,weathercode&timezone=${encodeURIComponent(c.tz || "Europe/Lisbon")}&forecast_days=10`)).json();
       o[k] = { now: j.current ? { t: Math.round(j.current.temperature_2m), c: j.current.weathercode } : null, days: (j.daily.time || []).map((d, i) => ({ d, hi: Math.round(j.daily.temperature_2m_max[i]), lo: Math.round(j.daily.temperature_2m_min[i]), c: j.daily.weathercode[i], r: j.daily.precipitation_probability_max[i], ss: (j.daily.sunset[i] || "").slice(11, 16) })) };
     }));
     S.wx = o; LS.set("wx", o); renderStrip(); renderHero();
@@ -177,7 +181,7 @@ $("#bigModal").addEventListener("click", e => { if (e.target.id === "bigModal") 
 
 /* ---------- group location (opt-in) ---------- */
 let lastPush = 0;
-const SHARE_END = Date.parse("2027-01-02T18:00:00Z");
+const SHARE_END = Date.parse("2027-01-03T18:00:00Z");
 async function pushLoc(force) {
   if (ADMIN || !ME || !S.code) return;
   if (S.share && Date.now() > SHARE_END) { S.share = false; LS.set("shareLoc", false); api("kv.set", { key: "loc:" + ME, value: null }).catch(() => {}); return; }
@@ -190,7 +194,7 @@ const ago = ts => { const m = Math.round((Date.now() - ts) / 60000); return m < 
 function groupSheet() {
   const fr = friendsList();
   openSheet(`<h3 style="font-size:21px;margin-right:36px">👥 Qrup</h3>
-   <p class="mute sm">${ADMIN ? "Səyahətçilər yerini paylaşanda burada görünür." : "Yerini paylaşsan, qrupdakılar və <b>Kənan</b> səni xəritədə görəcək. İstədiyin vaxt söndür. 2 yanvarda özü sönür."}</p>
+   <p class="mute sm">${ADMIN ? "Səyahətçilər yerini paylaşanda burada görünür." : "Yerini paylaşsan, qrupdakılar və <b>Kənan</b> səni xəritədə görəcək. İstədiyin vaxt söndür. 3 yanvarda özü sönür."}</p>
    ${ADMIN ? "" : `<button class="btn wide ${S.share ? "" : "pri"}" id="shTg">${S.share ? "⏸ Paylaşmanı dayandır" : "📍 Yerimi qrupla paylaş"}</button>`}
    <ul class="list mt">${fr.length ? fr.map(f => `<li data-fr="${esc(f.n)}" style="cursor:pointer"><span class="friend"><i>${esc(f.n[0])}</i>${esc(f.n)}</span><div class="grow"></div><span class="sm dim">${S.me ? fmtKm(dist(S.me, f)) + " · " : ""}${ago(f.ts)}</span></li>`).join("") : `<li class="mute sm">Hələ heç kim yerini paylaşmır.</li>`}</ul>`);
   if ($("#shTg")) $("#shTg").onclick = async () => {
@@ -243,7 +247,7 @@ function aiErr(e) {
 
 const CTX = () => {
   const n = eNow(), day = PDAYS().find(d => d.d === n.date), h = hotel();
-  return `Kontekst: 7 azərbaycanlı səyahətçi, iki dost ailə (yaşlı valideynlər və böyük övladlar), 26 dekabr 2026 – 2 yanvar 2027 Portuqaliyadadır: 26–29 dekabr Lissabon, 29 dekabr – 2 yanvar Faro${h.none ? "" : `, otel: ${h.name}`}. Əsas məqsəd gəzmək və yaxşı yemək, alış-veriş yox. Yoxuş və pilləkəni nəzərə al, rahat variant təklif et. İndi Lissabon vaxtı ilə ${n.date}, saat ${n.time}; yer: ${CITY[curCity()].az}.` +
+  return `Kontekst: 7 azərbaycanlı səyahətçi, iki dost ailə (yaşlı valideynlər və böyük övladlar), 26 dekabr 2026 – 3 yanvar 2027 səyahətdədir: 26–29 dekabr Lissabon, 29 dekabr – 1 yanvar Faro, 1–2 yanvar Lissabon, 2–3 yanvar Barselona (5 nəfər)${h.none ? "" : `, otel: ${h.name}`}. Əsas məqsəd gəzmək və yaxşı yemək, alış-veriş yox. Yoxuş və pilləkəni nəzərə al, rahat variant təklif et. İndi Lissabon vaxtı ilə ${n.date}, saat ${n.time}; yer: ${CITY[curCity()].az}.` +
     (day ? ` Bugünkü plan: ${day.items.filter(forMe).map(i => (i.tl || i.t) + " " + i.n).join("; ")}.` : "") + ` Glória, Bica, Lavra funikulyorları və Santa Justa lifti bağlıdır. 31 dekabrda Lissabon metrosunda, 20:00-dan qatarlarda tətil elan olunub. Donuz əti və spirt olan yeməkləri qeyd et. Sadə Azərbaycan dilində yaz, markdown işarələri (#, *, **) və emoji istifadə etmə.`;
 };
 
@@ -357,7 +361,7 @@ function renderHome() {
   const n = eNow(), h = n.mins < 12 * 60 ? "Sabahınız xeyir" : n.mins < 18 * 60 ? "Salam" : "Axşamınız xeyir";
   $("#hello").textContent = `${h}${ME ? ", " + ME : ""}`;
   const d0 = PDAYS()[0].d, b = eNow(Date.now(), "Asia/Baku").date, dn = Math.round((Date.parse(d0) - Date.parse(b)) / 86400000);
-  $("#sub").textContent = n.date < d0 ? (dn <= 0 ? "Bu gün yola düşürsünüz" : dn === 1 ? "Səfər sabahdır" : `Səfərə ${dn} gün qaldı`) : n.date > TRIP.end ? "Səfər bitdi" : `${CITY[curCity()].az}, ${dLabel(n.date)}`;
+  $("#sub").textContent = n.date < d0 ? (dn <= 0 ? "Bu gün yola düşürsünüz" : dn === 1 ? "Səfər sabahdır" : `Səfərə ${dn} gün qaldı`) : n.date > tripEnd() ? "Səfər bitdi" : `${CITY[curCity()].az}, ${dLabel(n.date)}`;
   renderAlerts(); renderHero(); renderFlyCard(); renderSetup(); renderTodo(); renderWhere(); renderStrip(); renderConv(); renderTodayMini();
 }
 function renderAlerts() {
@@ -368,7 +372,7 @@ function renderAlerts() {
 function renderHero() {
   const box = $("#heroCard"); if (!box) return;
   const n = eNow();
-  if (n.date > TRIP.end) {
+  if (n.date > tripEnd()) {
     box.innerHTML = `<div class="hero"><div class="k">Səfər bitdi</div><h3>Lissabondan qalanlar</h3><div class="w">Şəkilləri alboma əlavə edin, son hesablaşmaya baxın.</div><div class="acts"><button data-more="alb">Albom</button><button data-more="mem">Xatirələr</button><button data-v2="exp">Hesab</button></div></div>`;
     bindHero(); return;
   }
@@ -398,7 +402,7 @@ function renderStrip() {
   const c = curCity(), n = eNow(), w = S.wx[c], day = tripDay(), wd = wxDay(c, day.d) || (w && w.days && w.days[0]), parts = [];
   if (w && w.now) { const [e, t] = WXC(w.now.c); parts.push(`<div><b>${e} ${w.now.t}°</b>${CITY[c].az}, ${t}</div>`); }
   if (wd) parts.push(`<div><b>${wd.hi}° / ${wd.lo}°</b>${dLabel(wd.d)}${wd.r != null ? `, yağış ${wd.r}%` : ""}</div><div><b>${wd.ss}</b>gün batır</div>`);
-  parts.push(`<div><b>1 € = ${fm(eurTo(1, "AZN"))} ₼</b>məzənnə</div>`, `<div><b>${n.time}</b>Bakıda ${eNow(Date.now(), "Asia/Baku").time}</div>`);
+  parts.push(`<div><b>1 € = ${fm(eurTo(1, "AZN"))} ₼</b>məzənnə</div>`, `<div><b>${CITY[c].tz ? eNow(Date.now(), CITY[c].tz).time : n.time}</b>Bakıda ${eNow(Date.now(), "Asia/Baku").time}</div>`);
   $("#strip").innerHTML = parts.join("");
 }
 function renderTodayMini() {
@@ -425,7 +429,7 @@ function bindPrep(root, again) {
 }
 function renderTodo() {
   const box = $("#todoCard"); if (!box) return;
-  if (eNow().date > "2026-12-31") { box.innerHTML = ""; return; }
+  if (eNow().date > "2027-01-01") { box.innerHTML = ""; return; }
   const gs = prepGroups(), all = gs.flatMap(g => g.items), n = all.filter(i => i.on).length;
   box.innerHTML = `<div class="card mt"><button class="prh" id="prT" aria-expanded="${prepOpen}"><b>Hazırlıq siyahısı</b><span>${n} / ${all.length}</span><i class="${prepOpen ? "up" : ""}"></i></button>${prepOpen ? prepHtml(gs) : ""}</div>`;
   $("#prT").onclick = () => { prepOpen = !prepOpen; renderTodo(); useTrack("prep"); }; bindPrep(box, renderTodo);
@@ -478,7 +482,7 @@ const openModal = () => { $("#bigModal").classList.add("on"); $("#bigBox").scrol
 function renderSetup() {
   const box = $("#setupCard"); if (!box) return;
   const inst = isStandalone(), loc = LS.get("locOk", false) || S.gps === "on", push = LS.get("pushOk", false);
-  if ((inst && loc && push) || eNow().date > TRIP.end || LS.get("setupHide", 0) > Date.now()) { box.innerHTML = ""; return; }
+  if ((inst && loc && push) || eNow().date > tripEnd() || LS.get("setupHide", 0) > Date.now()) { box.innerHTML = ""; return; }
   const step = (ok, n, t, btn) => `<div class="step ${ok ? "ok" : ""}"><div class="n">${ok ? "✓" : n}</div><div class="grow tx">${t}</div>${ok ? "" : btn || ""}</div>`;
   box.innerHTML = `<div class="card setup mt"><b style="font-size:17px">Quraşdırma, 1 dəqiqə</b>
     ${step(inst, 1, isIOS() ? "Safari-də <b>Paylaş</b> → <b>“Ana ekrana əlavə et”</b>, sonra ikondan aç" : "Brauzer menyusu → “Ana ekrana əlavə et”", "")}
@@ -619,7 +623,7 @@ async function speak(text, lang) {
     const r = await fetch(API, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ k: S.code, u: S.u, op: "tts", q: String(text).slice(0, 1500), tl: lang }) });
     if (!r.ok) throw 0; const blob = await r.blob(); if (my !== spkSeq) return;
     player.src = URL.createObjectURL(blob); await player.play(); useTrack("tts");
-  } catch (e) { try { const u = new SpeechSynthesisUtterance(text); u.lang = lang === "pt-PT" ? "pt-PT" : lang === "az" ? "tr-TR" : "en-US"; speechSynthesis.speak(u); } catch (e2) { toast("Səsləndirmə alınmadı"); } }
+  } catch (e) { try { const u = new SpeechSynthesisUtterance(text); u.lang = { "pt-PT": "pt-PT", es: "es-ES", ru: "ru-RU", tr: "tr-TR" }[lang] ? { "pt-PT": "pt-PT", es: "es-ES", ru: "ru-RU", tr: "tr-TR" }[lang] : lang === "az" ? "tr-TR" : "en-US"; speechSynthesis.speak(u); } catch (e2) { toast("Səsləndirmə alınmadı"); } }
 }
 
 /* ---------- 🗣 translator (Portuguese) ---------- */
@@ -638,7 +642,7 @@ function renderPhr(q) {
 function showBig(ar, az, pr, lang) { lang = lang || "pt-PT"; $("#bigBox").innerHTML = `<div class="big-ar" >${esc(ar)}</div><div class="mute">${esc(az)}</div>${pr ? `<div class="sm dim mt">🗣 ${esc(pr)}</div>` : ""}<div class="row mt"><button class="btn grow" id="bgSp">🔊 Səsləndir</button><button class="btn pri grow" id="bgX">Bağla</button></div>`; $("#bigModal").classList.add("on"); $("#bgSp").onclick = () => speak(ar, lang); $("#bgX").onclick = closeModal; }
 $("#trIn").addEventListener("input", e => renderPhr(e.target.value));
 let trTo = LS.get("trTo", "pt-PT");
-const TRL = { "pt-PT": "portuqalca", en: "ingiliscə" };
+const TRL = { "pt-PT": "portuqalca", en: "ingiliscə", es: "ispanca" };
 function setTrTo(l) { trTo = l; LS.set("trTo", l); $$("#trTo [data-l]").forEach(x => x.classList.toggle("on", x.dataset.l === l)); $("#trGo").textContent = "→ " + TRL[l]; }
 $$("#trTo [data-l]").forEach(b => b.onclick = () => setTrTo(b.dataset.l));
 async function sayTranslate(q, auto, sl) {
@@ -648,7 +652,7 @@ async function sayTranslate(q, auto, sl) {
   try {
     const j = await api("gt", { q, sl: /ə/i.test(q) ? "az" : sl || (myL === "tr" && /[xq]/i.test(q) ? "az" : myL), tl: to });
     let pr = "";
-    if (to === "pt-PT") { try { const t = await ai({ mode: "translit", max_tokens: 120, prompt: `Bu portuqalca (Portuqaliya) ifadənin oxunuşunu yalnız ${myL === "ru" ? "rus (kiril)" : "Azərbaycan"} hərfləri ilə yaz (heç nə əlavə etmə): ${j.text}` }); pr = t.trim().split("\n")[0]; } catch (e2) {} }
+    if (to !== "en") { try { const t = await ai({ mode: "translit", max_tokens: 120, prompt: `Bu ${to === "es" ? "ispanca" : "portuqalca (Portuqaliya)"} ifadənin oxunuşunu yalnız ${myL === "ru" ? "rus (kiril)" : "Azərbaycan"} hərfləri ilə yaz (heç nə əlavə etmə): ${j.text}` }); pr = t.trim().split("\n")[0]; } catch (e2) {} }
     $("#trOut").innerHTML = card(`<div class="sm mute">${esc(q)}</div><div class="ar mt">${esc(j.text)}</div>${pr ? `<div class="sm mute mt">🗣 ${esc(pr)}</div>` : ""}<div class="row mt"><button class="btn grow" id="trSp">🔊 Yenə səsləndir</button><button class="btn grow" id="trBig">⛶ Göstər</button></div>`);
     $("#trSp").onclick = () => speak(j.text, to); $("#trBig").onclick = () => showBig(j.text, q, pr, to);
     if (auto) speak(j.text, to);
@@ -700,17 +704,17 @@ function setLs(l) { lisCancel(); lsLang = l; $$("#lsSrc [data-l]").forEach(x => 
 $$("[data-my]").forEach(b => b.onclick = () => setMyL(b.dataset.my));
 $$("#lsSrc [data-l]").forEach(b => b.onclick = () => setLs(b.dataset.l));
 $("#saMic").onclick = () => listen({ mic: "#saMic", hint: "#saHint", idle: sayIdle, lang: MYL[myL][1], text: t => { $("#trIn").value = t; }, done: t => { $("#trIn").value = t; sayTranslate(t, true, myL); } });
-$("#lsMic").onclick = () => listen({ mic: "#lsMic", hint: "#lsHint", idle: lsIdle, lang: lsLang === "en" ? "en-US" : "pt-PT", text: t => { $("#lsIn").value = t; }, done: t => { $("#lsIn").value = t; listenTr(true); } });
+$("#lsMic").onclick = () => listen({ mic: "#lsMic", hint: "#lsHint", idle: lsIdle, lang: { en: "en-US", es: "es-ES" }[lsLang] || "pt-PT", text: t => { $("#lsIn").value = t; }, done: t => { $("#lsIn").value = t; listenTr(true); } });
 $$("#trMode button").forEach(b => b.onclick = () => { lisCancel(); $$("#trMode button").forEach(x => x.classList.toggle("on", x === b)); $("#trSay").hidden = b.dataset.m !== "say"; $("#trListen").hidden = b.dataset.m === "say"; });
 $("#lsGo").onclick = () => listenTr(false);
 async function listenTr(auto) {
   const q = $("#lsIn").value.trim(); if (!q) return; useTrack("listen");
   const o = $("#lsOut"), to = myL; o.hidden = false; o.innerHTML = `<span class="spin"></span>`;
   try {
-    const j = await api("gt", { q, sl: lsLang === "en" ? "en" : "pt", tl: to });
+    const j = await api("gt", { q, sl: lsLang.slice(0, 2), tl: to });
     o.innerHTML = `<div class="sm mute">${esc(q)}</div><b style="font-size:20px;display:block;margin-top:6px">${esc(j.text)}</b><div class="row mt"><button class="btn s" id="lsSp">Səsləndir</button><button class="btn s" id="lsReply">Cavab ver</button></div>`;
     $("#lsSp").onclick = () => speak(j.text, to); if (auto) speak(j.text, to);
-    $("#lsReply").onclick = () => { setTrTo(lsLang === "en" ? "en" : "pt-PT"); $$("#trMode button")[0].click(); $("#trIn").value = ""; $("#trOut").innerHTML = ""; };
+    $("#lsReply").onclick = () => { setTrTo(lsLang); $$("#trMode button")[0].click(); $("#trIn").value = ""; $("#trOut").innerHTML = ""; };
   } catch (e) { o.textContent = aiErr(e); }
 }
 
@@ -926,7 +930,7 @@ function mapFriends() {
   friendsList().forEach(f => { const el = document.createElement("div"); el.className = "friend"; el.innerHTML = `<i>${esc(f.n[0])}</i>${esc(f.n)}`; el.onclick = ev => { ev.stopPropagation(); groupSheet(); }; MK.fr.push(addMk(el, f.lng, f.lat, "left")); });
 }
 const gname = p => (String(p.name).match(/\(([^)]+)\)/) && /[a-z]/i.test(p.name) && ["gor", "deniz", "menzere"].includes(p.cat) ? p.name.match(/\(([^)]+)\)/)[1] : short(p.name));
-const gPlace = p => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(gname(p) + " " + ({ sin: "Sintra", cas: "Cascais", far: "Faro", alg: "Algarve" }[p.city] || "Lisboa"))}`;
+const gPlace = p => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(gname(p) + " " + ({ sin: "Sintra", cas: "Cascais", far: "Faro", alg: "Algarve", bcn: "Barcelona" }[p.city] || "Lisboa"))}`;
 const gDir = (p, mode) => `https://www.google.com/maps/dir/?api=1${meHere() ? `&origin=${S.me.lat},${S.me.lng}` : ""}&destination=${p.lat},${p.lng}&travelmode=${mode || "driving"}`;
 const uberLink = p => `https://m.uber.com/ul/?action=setPickup&pickup=my_location&dropoff[latitude]=${p.lat}&dropoff[longitude]=${p.lng}&dropoff[nickname]=${encodeURIComponent(short(p.name))}`;
 function openSheet(html) { $("#sheetBody").innerHTML = html; $("#sheet").scrollTop = 0; $("#sheet").classList.add("on"); }
@@ -1020,9 +1024,9 @@ const bindFl = () => $$("[data-fl]").forEach(x => x.onclick = () => flightView(S
 const flightsOn = date => { const l = myFl().filter(f => flT(f.dep, f.dep_tz).date === date || eDate(Date.parse(f.dep)) === date); return l.length ? `<div class="mt2"><b>Uçuşlarım</b>${l.map(f => flCard(f)).join("")}</div>` : ""; };
 function renderFlyCard() {
   const box = $("#flyCard"); if (!box) return; const now = Date.now(), next = myFl().find(f => Date.parse(f.arr) > now);
-  const need = !ME ? "" : !myFl().some(f => f.to_c === "LIS") && eNow().date <= "2026-12-27" ? "Gəliş" : !myFl().some(f => f.from_c === "LIS") && eNow().date <= TRIP.end ? "Qayıdış" : "";
+  const need = !ME ? "" : !myFl().some(f => f.to_c === "LIS") && eNow().date <= "2026-12-27" ? "Gəliş" : !myFl().some(f => f.from_c === "LIS") && eNow().date <= tripEnd() ? "Qayıdış" : "";
   if (need) { box.innerHTML = `<div class="card mt chead"><div><b>${need} uçuşunu yaz</b><div class="sm mute">Saatı kifayətdir, xatırlatma vaxtında gələcək.</div></div><button class="btn s pri" id="fcAdd">Yaz</button></div>`; $("#fcAdd").onclick = () => flightForm(); return; }
-  box.innerHTML = next && eNow().date > TRIP.end ? `<div class="mt">${flCard(next, true)}</div>` : ""; bindFl();
+  box.innerHTML = next && eNow().date > tripEnd() ? `<div class="mt">${flCard(next, true)}</div>` : ""; bindFl();
 }
 function flyScreen() {
   const mine = myFl(), other = S.flights.filter(f => !f.mine && Date.parse(f.dep) > Date.now());
@@ -1188,10 +1192,12 @@ function foodScreen() {
 }
 
 /* ---------- hotel ---------- */
+const STOPS = [["lis", "2026-12-26", "2026-12-29"], ["far", "2026-12-29", "2027-01-01"], ["lis", "2027-01-01", "2027-01-02"], ["bcn", "2027-01-02", "2027-01-03", FIVE]];
 function hotelScreen() {
-  const l = HOTELS(), last = l[l.length - 1], rng = h => h.from && h.to ? `${dLabel(h.from)} – ${dLabel(h.to)}` : "";
-  moreScreen("Otel", l.map((h, i) => `<div class="card mt"><div class="sm blue"><b>${CITY[h.city].az}${rng(h) ? ", " + rng(h) : ""}</b></div><b style="font-size:19px">${esc(h.name)}</b><div class="mute">${esc(h.addr)}</div>${h.ci || h.co ? `<div class="sm mt">Giriş ${esc(h.ci || "—")}, çıxış ${esc(h.co || "—")}</div>` : ""}${h.note ? `<div class="sm mt">${esc(h.note)}</div>` : ""}<div class="row mt">${h.phone ? `<a class="btn grow s" href="tel:${esc(h.phone.replace(/[^+\d]/g, ""))}">Zəng</a>` : ""}<button class="btn grow s" data-hd="${i}">Sürücüyə göstər</button><a class="btn grow s" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(h.name + " " + h.addr)}" target="_blank" rel="noopener">Xəritə</a><button class="btn grow s" data-ht="${i}">Taksi</button></div></div>`).join("")
-    + (!last || last.city === "lis" ? `<div class="card mt"><div class="sm blue"><b>Faro, 29 dekabrdan</b></div><b>Hələ seçilməyib</b><div class="mute">Seçilən kimi burada özü görünəcək.</div></div>` : ""));
+  const l = HOTELS().filter(h => !h.who || !ME || h.who.includes(ME)), rng = h => h.from && h.to ? `${dLabel(h.from)} – ${dLabel(h.to)}` : "";
+  const cards = l.map((h, i) => [h.from || "", `<div class="card mt"><div class="sm blue"><b>${CITY[h.city].az}${rng(h) ? ", " + rng(h) : ""}</b></div><b style="font-size:19px">${esc(h.name)}</b><div class="mute">${esc(h.addr)}</div>${h.ci || h.co ? `<div class="sm mt">Giriş ${esc(h.ci || "—")}, çıxış ${esc(h.co || "—")}</div>` : ""}${h.note ? `<div class="sm mt">${esc(h.note)}</div>` : ""}<div class="row mt">${h.phone ? `<a class="btn grow s" href="tel:${esc(h.phone.replace(/[^+\d]/g, ""))}">Zəng</a>` : ""}<button class="btn grow s" data-hd="${i}">Sürücüyə göstər</button><a class="btn grow s" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(h.name + " " + h.addr)}" target="_blank" rel="noopener">Xəritə</a><button class="btn grow s" data-ht="${i}">Taksi</button></div></div>`])
+    .concat(STOPS.filter(s => (!s[3] || !ME || s[3].includes(ME)) && !l.some(h => h.from === s[1])).map(s => [s[1], `<div class="card mt"><div class="sm blue"><b>${CITY[s[0]].az}, ${dLabel(s[1])} – ${dLabel(s[2])}</b></div><b>Hələ seçilməyib</b><div class="mute">Seçilən kimi burada özü görünəcək.</div></div>`]));
+  moreScreen("Otel", cards.sort((p, q) => p[0] < q[0] ? -1 : 1).map(c => c[1]).join(""));
   $$("[data-hd]").forEach(b => b.onclick = () => driverCard(l[b.dataset.hd])); $$("[data-ht]").forEach(b => b.onclick = () => taxiFor(l[b.dataset.ht]));
 }
 function sosScreen() {
@@ -1278,7 +1284,7 @@ async function memBook() {
   try { const j = await api("photos"); S.photos = j.photos || []; } catch (e) {}
   const days = PDAYS(), pick = d => S.photos.filter(p => eDate(p.ts) === d && (p.who === ME || !p.priv)).slice(0, 6);
   let m = {}; try { m = await smalls(days.flatMap(d => pick(d.d).map(p => p.id))); } catch (e) {}
-  showResult(`<h2 style="font-size:28px">Lissabon, 26 dekabr 2026 – 2 yanvar 2027</h2><div class="mute">${esc(ME || "")}, xatirələr</div>
+  showResult(`<h2 style="font-size:28px">Portuqaliya, 26 dekabr 2026 – 3 yanvar 2027</h2><div class="mute">${esc(ME || "")}, xatirələr</div>
    ${days.map(d => { const ns = S.notes.filter(n => n.day === d.d), ph = pick(d.d); return ns.length || ph.length ? `<div class="card mt"><b style="font-size:18px">${dLabel(d.d)}, ${esc(d.title)}</b>${ns.map(n => `<div class="memo">${esc(n.txt)}</div>`).join("")}${ph.length ? `<div class="grid2 mt">${ph.map(p => m[p.id] ? `<img src="${m[p.id]}" alt="" style="width:100%;border-radius:10px">` : "").join("")}</div>` : ""}</div>` : ""; }).join("")}
    <button class="btn pri wide mt noprint" id="mbP">PDF kimi saxla və ya çap et</button>`);
   $("#mbP").onclick = () => window.print();

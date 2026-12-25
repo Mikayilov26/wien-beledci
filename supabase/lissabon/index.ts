@@ -387,7 +387,7 @@ async function pushTick(now: number, dry: boolean) {
   if (day) {
     const here = PEOPLE.filter((p) => !(day.absent ?? []).includes(p));
     if (day.brief && L.time >= day.brief && toMin(L.time) < toMin(day.brief) + 90) {
-      const wx = await weather(day.pt ?? [38.7139, -9.1394], day.d), hs = await kvGet("hotel") as any, hotel = [hs, hs?.next].find((h: any) => h?.lat && (!h.to || L.date <= h.to));
+      const wx = await weather(day.pt ?? [38.7139, -9.1394], day.d), hs = await kvGet("hotel") as any, hotel = [hs, ...(hs?.more ?? [])].filter((h: any) => h?.lat && (!h.from || L.date >= h.from) && (!h.to || L.date <= h.to))[0];
       const groups: Record<string, string[]> = {};
       for (const p of here) {
         const items = (day.items ?? []).filter((i: any) => i.k && (!i.who || i.who.includes(p)) && i.t > L.time).slice(0, 3);
@@ -415,7 +415,7 @@ async function pushTick(now: number, dry: boolean) {
 
 /* ------------------------------------------------------------------ free speech + translation (no AI cost) */
 async function freeTts(b: any): Promise<Response> {
-  let tl = String(b.tl ?? "pt-PT"); if (!["pt-PT", "en", "tr", "az", "ru"].includes(tl)) tl = "pt-PT";
+  let tl = String(b.tl ?? "pt-PT"); if (!["pt-PT", "es", "en", "tr", "az", "ru"].includes(tl)) tl = "pt-PT";
   let q = String(b.q ?? "").replace(/\s+/g, " ").trim().slice(0, 1500);
   if (!q) return json({ error: "invalid" }, 400);
   if (tl === "az") { tl = "tr"; q = q.replace(/ə/g, "e").replace(/Ə/g, "E").replace(/x/g, "h").replace(/X/g, "H").replace(/q/g, "g").replace(/Q/g, "G"); }
@@ -458,7 +458,7 @@ async function freeTranslate(b: any): Promise<Response> {
   } catch { /* */ }
   // last resort: the AI model (only when both free services are down)
   if (GKEY() && await allow("gt", b.sbx ? "admin" : String(b.who ?? ""), "gemini")) try {
-    const names: Record<string, string> = { az: "Azerbaijani", "pt-PT": "European Portuguese", pt: "European Portuguese", en: "English" };
+    const names: Record<string, string> = { az: "Azerbaijani", "pt-PT": "European Portuguese", pt: "European Portuguese", en: "English", es: "Spanish", tr: "Turkish", ru: "Russian" };
     const r = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-lite:generateContent", { method: "POST", headers: { "x-goog-api-key": GKEY(), "content-type": "application/json" }, signal: AbortSignal.timeout(12000),
       body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: `Translate the text into ${names[tl] ?? tl}. Output only the translation.\n\n${q}` }] }], generationConfig: { maxOutputTokens: 1500 } }) });
     if (r.ok) { const j = await r.json(); const text = (j.candidates?.[0]?.content?.parts ?? []).filter((p: any) => !p.thought).map((p: any) => p.text ?? "").join("").trim(); if (text) return json({ text, src: sl, via: "ai" }); }
