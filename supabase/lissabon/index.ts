@@ -437,6 +437,7 @@ async function freeTts(b: any): Promise<Response> {
     return new Response(out, { headers: { ...CORS, "content-type": "audio/mpeg", "cache-control": "private, max-age=86400" } });
   } catch { return json({ error: "upstream" }, 502); }
 }
+const clean = (t: string) => t.replace(/&#(x?)([0-9a-f]+);/gi, (_m, x, n) => String.fromCodePoint(parseInt(n, x ? 16 : 10))).replace(/&quot;/g, '"').replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&").replace(/\s+$/g, "").trim();
 async function freeTranslate(b: any): Promise<Response> {
   const q = String(b.q ?? "").slice(0, 1500).trim();
   const sl = /^[a-z]{2}$|^auto$/.test(b.sl) ? b.sl : "auto", tl = /^[a-z]{2}(-[A-Z]{2})?$/.test(b.tl) ? b.tl : "pt-PT";
@@ -448,20 +449,20 @@ async function freeTranslate(b: any): Promise<Response> {
       const segs = (j?.[0] ?? []);
       const text = segs.map((x: any) => (typeof x?.[0] === "string" ? x[0] : "")).join("").trim();
       const translit = segs.map((x: any) => (x && x[0] == null && typeof x?.[2] === "string" ? x[2] : "")).join(" ").trim();
-      if (text) return json({ text, translit, src: j?.[2] ?? sl, via: "google" });
+      if (text) return json({ text: clean(text), translit, src: j?.[2] ?? sl, via: "google" });
     }
   } catch { /* fall through */ }
   try {
     const pair = `${sl === "auto" ? "az" : sl}|${tl}`;
     const r = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(q)}&langpair=${pair}`);
-    if (r.ok) { const j = await r.json(); const text = String(j?.responseData?.translatedText ?? "").trim(); if (text && j?.responseStatus === 200) return json({ text, src: sl, via: "mymemory" }); }
+    if (r.ok) { const j = await r.json(); const text = String(j?.responseData?.translatedText ?? "").trim(); if (text && j?.responseStatus === 200) return json({ text: clean(text), src: sl, via: "mymemory" }); }
   } catch { /* */ }
   // last resort: the AI model (only when both free services are down)
   if (GKEY() && await allow("gt", b.sbx ? "admin" : String(b.who ?? ""), "gemini")) try {
     const names: Record<string, string> = { az: "Azerbaijani", "pt-PT": "European Portuguese", pt: "European Portuguese", en: "English", es: "Spanish", tr: "Turkish", ru: "Russian" };
     const r = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-lite:generateContent", { method: "POST", headers: { "x-goog-api-key": GKEY(), "content-type": "application/json" }, signal: AbortSignal.timeout(12000),
       body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: `Translate the text into ${names[tl] ?? tl}. Output only the translation.\n\n${q}` }] }], generationConfig: { maxOutputTokens: 1500 } }) });
-    if (r.ok) { const j = await r.json(); const text = (j.candidates?.[0]?.content?.parts ?? []).filter((p: any) => !p.thought).map((p: any) => p.text ?? "").join("").trim(); if (text) return json({ text, src: sl, via: "ai" }); }
+    if (r.ok) { const j = await r.json(); const text = (j.candidates?.[0]?.content?.parts ?? []).filter((p: any) => !p.thought).map((p: any) => p.text ?? "").join("").trim(); if (text) return json({ text: clean(text), src: sl, via: "ai" }); }
   } catch { /* */ }
   return json({ error: "upstream" }, 502);
 }
