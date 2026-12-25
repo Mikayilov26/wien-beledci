@@ -5,7 +5,7 @@ const PEOPLE = Object.values(FAM).flat();
 const famOf = p => Object.keys(FAM).find(f => FAM[f].includes(p)) || "";
 const famPl = (f, c) => f === "Şirin" ? f + "lər" + ({ a: "ə", n: "in" }[c] || "") : f + "lar" + ({ a: "a", n: "ın" }[c] || "");
 const TZ = "Europe/Lisbon";
-const VERSION = "7";
+const VERSION = "8";
 
 /* ---------- utils ---------- */
 const $ = s => document.querySelector(s);
@@ -247,8 +247,8 @@ function aiErr(e) {
 
 const CTX = () => {
   const n = eNow(), day = PDAYS().find(d => d.d === n.date), h = hotel();
-  return `Kontekst: 7 azərbaycanlı səyahətçi, iki dost ailə (yaşlı valideynlər və böyük övladlar), 26 dekabr 2026 – 3 yanvar 2027 səyahətdədir: 26–29 dekabr Lissabon, 29 dekabr – 1 yanvar Faro, 1–2 yanvar Lissabon, 2–3 yanvar Barselona (5 nəfər)${h.none ? "" : `, otel: ${h.name}`}. Əsas məqsəd gəzmək və yaxşı yemək, alış-veriş yox. Yoxuş və pilləkəni nəzərə al, rahat variant təklif et. İndi Lissabon vaxtı ilə ${n.date}, saat ${n.time}; yer: ${CITY[curCity()].az}.` +
-    (day ? ` Bugünkü plan: ${day.items.filter(forMe).map(i => (i.tl || i.t) + " " + i.n).join("; ")}.` : "") + ` Glória, Bica, Lavra funikulyorları və Santa Justa lifti bağlıdır. 31 dekabrda Lissabon metrosunda, 20:00-dan qatarlarda tətil elan olunub. Donuz əti və spirt olan yeməkləri qeyd et. Sadə Azərbaycan dilində yaz, markdown işarələri (#, *, **) və emoji istifadə etmə.`;
+  return `Kontekst: 7 azərbaycanlı səyahətçi, iki dost ailə (valideynlər və gənclər), 9 yerlik icarə minivanı var, 26 dekabr 2026 – 3 yanvar 2027 səyahətdədir: 26–29 dekabr Lissabon, 29 dekabr – 1 yanvar Faro, 1–2 yanvar Lissabon, 2–3 yanvar Barselona (5 nəfər)${h.none ? "" : `, otel: ${h.name}`}. Əsas məqsəd gəzmək və yaxşı yemək, alış-veriş yox. Yoxuş və pilləkəni nəzərə al, rahat variant təklif et. İndi Lissabon vaxtı ilə ${n.date}, saat ${n.time}; yer: ${CITY[curCity()].az}.` +
+    (day ? ` Bugünkü plan: ${day.items.filter(forMe).map(i => (i.tl || i.t) + " " + i.n).join("; ")}.` : "") + ` Glória, Bica, Lavra funikulyorları və Santa Justa lifti bağlıdır. 31 dekabrda Lissabon metrosunda, 20:00-dan qatarlarda tətil elan olunub. Donuz əti və spirt olan yeməkləri qeyd et.${noPork() ? " Bu istifadəçi DONUZ ƏTİ YEMİR: donuz olan heç nə tövsiyə etmə, şübhəli yeməkdə (chouriço, presunto, banha) xəbərdarlıq et." : ""} Restoran tövsiyəsində yalnız reytinqi 4,5-dən yuxarı olan yerləri de. Sadə Azərbaycan dilində yaz, markdown işarələri (#, *, **) və emoji istifadə etmə.`;
 };
 
 /* ---------- sync shared data (the server answers "same" when nothing changed) ---------- */
@@ -353,7 +353,7 @@ function progFromGps() {
 }
 // "leave the hotel at …" — worked out from the hotel's address as soon as it is known
 const roadMin = (a, c) => { const km = dist(a, { lat: c[0], lng: c[1] }) * 1.35 / 1000; return Math.max(5, Math.round((km / (km > 15 ? 50 : 20) * 60 + 5) / 5) * 5); };
-function leaveLine(it) { const h = hotel(); if (!it.dep || h.none) return ""; const m = roadMin(h, it.dep); return `Oteldən taksi ilə ~${m} dəq, çıxış ${minTo(toMin(it.t) - m)}.`; }
+function leaveLine(it) { const h = hotel(); if (!it.dep || h.none) return ""; const m = roadMin(h, it.dep); return `Oteldən maşınla ~${m} dəq, çıxış ${minTo(toMin(it.t) - m)}.`; }
 
 /* ---------- home ---------- */
 function renderHome() {
@@ -465,7 +465,7 @@ function statusForm() {
 }
 function meetForm(p) {
   if (!ME) return askWho();
-  const n = eNow(), t0 = minTo(Math.ceil((n.mins + 45) / 15) * 15), pts = ["rossio", "comercio", "portas", "timeout", "jeronimos", "casst", "cantinho"].map(i => byId[i]);
+  const n = eNow(), t0 = minTo(Math.ceil((n.mins + 45) / 15) * 15), pts = ["rossio", "comercio", "portas", "castelo", "jeronimos", "bivar", "vilam"].map(i => byId[i]);
   $("#bigBox").innerHTML = `<h3>Görüş təyin et</h3><label class="fld">Harada?<input class="inp" id="mfP" maxlength="80" value="${p ? esc(short(p.name)) : ""}" placeholder="Yer və ya kafe adı"></label>
    <div class="chips mt">${(hotel().none ? [] : [hotel()]).concat(pts).map(x => `<button class="chip" data-mp="${x.id}">${esc(x.id === "hotel" ? "Otel" : short(x.name))}</button>`).join("")}</div>
    <div class="row"><label class="fld grow">Gün<select class="inp" id="mfD"><option value="0">Bu gün</option><option value="1" ${toMin(t0) < n.mins ? "selected" : ""}>Sabah</option></select></label><label class="fld grow">Saat<input class="inp" type="time" id="mfT" value="${t0}"></label></div>
@@ -1178,15 +1178,26 @@ function openMore(k) {
 }
 
 /* ---------- food ---------- */
-let foodTab = "dish", foodCity = null;
+const noPork = () => LS.get("noPork." + (ME || "x"), false);
+const FF = { all: "Hamısı", fish: "Balıq", halal: "Halal", sweet: "Şirniyyat" };
+const hasPork = p => p.cat === "yemek" && !p.np && !p.halal ? 1 : 0;
+let foodTab = "dish", foodCity = null, foodF = "all";
 function foodScreen() {
-  const c = foodCity || curCity(), r = meHere() ? S.me : c === hotel().city ? hotel() : CITY[c];
-  const places = POI.filter(p => ["yemek", "sirin", "seher"].includes(p.cat) && p.city === c).map(p => ({ p, d: dist(r, p), o: openState(p) })).sort((a, b) => a.d - b.d);
+  const c = foodCity || curCity(), r = meHere() ? S.me : c === hotel().city ? hotel() : CITY[c], np = noPork(), sw = p => p.cat !== "yemek";
+  const ok = p => (foodF === "fish" ? p.np && !p.halal && !sw(p) : foodF === "halal" ? p.halal : foodF === "sweet" ? sw(p) : true);
+  const places = POI.filter(p => ["yemek", "sirin", "seher"].includes(p.cat) && p.city === c && ok(p)).map(p => ({ p, d: dist(r, p), o: openState(p) })).sort((a, b) => (np ? hasPork(a.p) - hasPork(b.p) : 0) || a.d - b.d);
+  const near = i => byId[i] && (!np || byId[i].np || byId[i].halal || sw(byId[i]));
   moreScreen("Yemək", `<div class="seg" id="fdT"><button data-t="dish" class="${foodTab === "dish" ? "on" : ""}">Nə yeyək</button><button data-t="place" class="${foodTab === "place" ? "on" : ""}">Harada</button></div>
-   ${foodTab === "dish" ? `<label class="btn wide mt file">Menyunun şəklini çək, tərcümə edim<input type="file" accept="image/*" id="fdMenu"></label>${FOOD.map(f => `<div class="card mt dish"><div class="e">${f.e}</div><div class="grow"><div class="chead"><b>${esc(f.n)}</b><span class="sm mute" style="white-space:nowrap">${f.p}</span></div>${f.pork ? `<span class="pill closed">donuz əti</span>` : ""}${f.alc ? `<span class="pill closed">spirtli</span>` : ""}<div class="mute">${esc(f.d)}</div>${f.w.map(i => `<button class="lnk" data-fp="${i}">${esc(short(byId[i].name))}</button>`).join("")}</div></div>`).join("")}`
-    : `<div class="chips mt">${Object.entries(CITY).map(([k, x]) => `<button class="chip ${k === c ? "on" : ""}" data-fc="${k}">${x.az}</button>`).join("")}</div><div class="card mt"><ul class="list">${places.map(({ p, d, o }) => `<li data-fp="${p.id}" style="cursor:pointer"><div class="grow"><b>${esc(p.name)}</b><span class="s2">${esc(p.d)}</span><span class="pill">${CAT[p.cat].az}</span>${p.eu ? `<span class="pill">${"€".repeat(p.eu)}</span>` : ""}${p.halal ? `<span class="pill open">halal</span>` : ""}${p.rz ? `<span class="pill">rezerv</span>` : ""}${o ? `<span class="pill ${o.hol ? "" : o.open ? "open" : "closed"}">${o.txt}</span>` : ""}</div><span class="sm dim" style="white-space:nowrap">${fmtKm(d)}</span></li>`).join("")}</ul></div>`}`);
+   <button class="card mt nopork ${np ? "on" : ""}" id="fdNp" role="switch" aria-checked="${np}"><span class="grow"><b>Donuz yemirəm</b><span class="s2">${np ? "Donuzlu yeməklər gizlədilib, balıq və halal yerlər öndədir" : "Yandır: siyahı və menyu tərcüməsi uyğunlaşsın"}</span></span><i></i></button>
+   ${np ? `<div class="tip mt">Sousda, şorbada və bəzi şirniyyatda donuz yağı ola bilər. Sifariş verəndə göstər: <button class="lnk" id="fdSay">“Sem carne de porco”</button></div>` : ""}
+   ${foodTab === "dish" ? `<label class="btn wide mt file">Menyunun şəklini çək, tərcümə edim<input type="file" accept="image/*" id="fdMenu"></label>${FOOD.filter(f => !np || !f.pork).map(f => `<div class="card mt dish"><div class="e">${f.e}</div><div class="grow"><div class="chead"><b>${esc(f.n)}</b><span class="sm mute" style="white-space:nowrap">${f.p}</span></div>${f.pork ? `<span class="pill closed">donuz əti</span>` : ""}${f.alc ? `<span class="pill closed">spirtli</span>` : ""}<div class="mute">${esc(f.d)}</div>${f.w.filter(near).map(i => `<button class="lnk" data-fp="${i}">${esc(short(byId[i].name))}</button>`).join("")}</div></div>`).join("")}`
+    : `<div class="hscroll mt">${Object.entries(CITY).map(([k, x]) => `<button class="chip ${k === c ? "on" : ""}" data-fc="${k}">${x.az}</button>`).join("")}</div><div class="hscroll mt">${Object.entries(FF).map(([k, x]) => `<button class="chip ${k === foodF ? "on" : ""}" data-ff="${k}">${x}</button>`).join("")}</div>
+     <div class="sm mute mt">Yalnız Google reytinqi 4,5 və yuxarı olanlar, yaxından uzağa.</div>${places.length ? `<div class="card mt"><ul class="list">${places.map(({ p, d, o }) => `<li data-fp="${p.id}" style="cursor:pointer"><div class="grow"><b>${esc(p.name)}</b><span class="s2">${esc(p.d)}</span><span class="pill">${CAT[p.cat].az}</span>${p.eu ? `<span class="pill">${"€".repeat(p.eu)}</span>` : ""}${p.halal ? `<span class="pill open">halal</span>` : p.np ? `<span class="pill">balıq</span>` : np && hasPork(p) ? `<span class="pill closed">menyuda donuz ola bilər</span>` : ""}${p.rz ? `<span class="pill">rezerv</span>` : ""}${o ? `<span class="pill ${o.hol ? "" : o.open ? "open" : "closed"}">${o.txt}</span>` : ""}</div><span class="sm dim" style="white-space:nowrap">${fmtKm(d)}</span></li>`).join("")}</ul></div>` : `<div class="card mt mute">Bu seçimlə burada yer yoxdur. Başqa filtr və ya şəhər seç.</div>`}`}`);
+  $("#fdNp").onclick = () => { LS.set("noPork." + (ME || "x"), !np); foodScreen(); };
+  if ($("#fdSay")) $("#fdSay").onclick = () => showBig("Sem carne de porco, por favor", "Donuz əti olmadan, zəhmət olmasa", "sey karn dı porku, pur favor");
   $$("#fdT button").forEach(b => b.onclick = () => { foodTab = b.dataset.t; moreScreen.t = null; foodScreen(); });
   $$("[data-fc]").forEach(b => b.onclick = () => { foodCity = b.dataset.fc; foodScreen(); });
+  $$("[data-ff]").forEach(b => b.onclick = () => { foodF = b.dataset.ff; foodScreen(); });
   $$("[data-fp]").forEach(b => b.onclick = () => { goView("map"); setTimeout(() => selectPoi(b.dataset.fp, true), 300); });
   if ($("#fdMenu")) $("#fdMenu").onchange = $("#menuIn").onchange;
 }
