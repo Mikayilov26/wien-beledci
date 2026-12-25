@@ -380,14 +380,14 @@ async function pushTick(now: number, dry: boolean) {
   for (const f of fl ?? []) {
     const dep = Date.parse(f.dep), d = local(dep, f.dep_tz), at = local(dep - 3 * 3600000, f.dep_tz), here = local(now, f.dep_tz);
     const first = f.pax.filter((p: string) => !(fl ?? []).some((g: any) => g.id !== f.id && g.pax.includes(p) && Date.parse(g.dep) < dep && dep - Date.parse(g.arr) < 10 * 3600000));
-    if (d.time < "16:00" && here.date === addDay(d.date, -1)) { first.forEach((p: string) => flyEve.add(p)); if (here.time >= "20:00" && here.time < "22:00") await send(`fe:${f.id}:${d.date}`, first, { title: `Sabah ${d.time}, ${f.from_n} – ${f.to_n}`, body: `${f.no}. Hava limanında ən gec: ${at.time}. Pasport və biletləri bu axşam hazırlayın.`, url: "./?go=fly" }); }
+    if (d.time < "16:00" && here.date === addDay(d.date, -1)) { first.forEach((p: string) => flyEve.add(p)); if (here.time >= "20:00" && here.time < "22:00") await send(`fe:${f.id}:${d.date}`, first, { title: `Sabah ${d.time}, ${f.from_n} – ${f.to_n}`, body: `${f.no}. Hava limanında ən gec: ${at.time}. ${(plan?.days ?? []).find((x: any) => x.d === d.date)?.fly ?? "Pasport və biletləri bu axşam hazırlayın."}`, url: "./?go=fly" }); }
     if (now >= dep - 3 * 3600000 && now < dep - 2 * 3600000) await send(`fp:${f.id}:${f.dep}`, f.pax, { title: `${f.no}, ${d.time}`, body: `${f.from_n} – ${f.to_n}. ${f.note || "Yer nömrəsi və bron kodu tətbiqdədir."}`, url: "./?go=fly" });
   }
   // 2) the morning plan, once a day
   if (day) {
     const here = PEOPLE.filter((p) => !(day.absent ?? []).includes(p));
     if (day.brief && L.time >= day.brief && toMin(L.time) < toMin(day.brief) + 90) {
-      const wx = await weather(day.pt ?? [38.7139, -9.1394], day.d), hotel = await kvGet("hotel") as any;
+      const wx = await weather(day.pt ?? [38.7139, -9.1394], day.d), hs = await kvGet("hotel") as any, hotel = [hs, hs?.next].find((h: any) => h?.lat && (!h.to || L.date <= h.to));
       const groups: Record<string, string[]> = {};
       for (const p of here) {
         const items = (day.items ?? []).filter((i: any) => i.k && (!i.who || i.who.includes(p)) && i.t > L.time).slice(0, 3);

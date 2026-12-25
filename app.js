@@ -5,7 +5,7 @@ const PEOPLE = Object.values(FAM).flat();
 const famOf = p => Object.keys(FAM).find(f => FAM[f].includes(p)) || "";
 const famPl = (f, c) => f === "Şirin" ? f + "lər" + ({ a: "ə", n: "in" }[c] || "") : f + "lar" + ({ a: "a", n: "ın" }[c] || "");
 const TZ = "Europe/Lisbon";
-const VERSION = "5";
+const VERSION = "6";
 
 /* ---------- utils ---------- */
 const $ = s => document.querySelector(s);
@@ -81,7 +81,12 @@ const forMe = it => !it.who || !ME || it.who.includes(ME);
 const dayOf = date => PLAN().days.find(d => d.d === date);
 function tripDay() { const n = eNow().date, days = PDAYS(); if (n < days[0].d) return days[0]; if (n > days[days.length - 1].d) return days[days.length - 1]; return days.find(d => d.d === n) || days[0]; }
 const curCity = () => (meHere() ? cityOf(S.me) : tripDay().city);
-const hotel = () => (S.hotel ? Object.assign({ cat: "hotel", city: "lis", phone: "", addr: "", d: "" }, S.hotel, { id: "hotel" }) : CENTER);
+// the group changes hotels: pick the one for today; until the next is booked there is simply no hotel after check-out
+const HOTELS = () => { const l = [], h = S.hotel; if (h && h.name) { l.push(h); if (h.next && h.next.name) l.push(h.next); } return l.map(x => Object.assign({ cat: "hotel", city: "lis", phone: "", addr: "", d: "" }, x, { id: "hotel" })); };
+function hotel() {
+  const n = eNow(), l = HOTELS();
+  return l.find(h => !h.to || n.date < h.to || (n.date === h.to && n.time < "14:30")) || (tripDay().city === "lis" ? CENTER : Object.assign({}, CENTER, { name: "Mərkəz (" + CITY[tripDay().city].az + ")", city: tripDay().city, lat: CITY[tripDay().city].lat, lng: CITY[tripDay().city].lng }));
+}
 Object.defineProperty(byId, "hotel", { get: hotel, enumerable: false });
 
 /* ---------- money: EUR base, shown with AZN ---------- */
@@ -238,8 +243,8 @@ function aiErr(e) {
 
 const CTX = () => {
   const n = eNow(), day = PDAYS().find(d => d.d === n.date), h = hotel();
-  return `Kontekst: 7 azərbaycanlı səyahətçi, iki dost ailə (yaşlı valideynlər və böyük övladlar), 26 dekabr 2026 – 2 yanvar 2027 Lissabondadır${h.none ? "" : `, otel: ${h.name}`}. Əsas məqsəd gəzmək və yaxşı yemək, alış-veriş yox. Yoxuş və pilləkəni nəzərə al, rahat variant təklif et. İndi Lissabon vaxtı ilə ${n.date}, saat ${n.time}; yer: ${CITY[curCity()].az}.` +
-    (day ? ` Bugünkü plan: ${day.items.filter(forMe).map(i => (i.tl || i.t) + " " + i.n).join("; ")}.` : "") + ` Glória, Bica, Lavra funikulyorları və Santa Justa lifti bağlıdır. 31 dekabrda metro tətili elan olunub. Donuz əti və spirt olan yeməkləri qeyd et. Sadə Azərbaycan dilində yaz, markdown işarələri (#, *, **) və emoji istifadə etmə.`;
+  return `Kontekst: 7 azərbaycanlı səyahətçi, iki dost ailə (yaşlı valideynlər və böyük övladlar), 26 dekabr 2026 – 2 yanvar 2027 Portuqaliyadadır: 26–29 dekabr Lissabon, 29 dekabr – 2 yanvar Faro${h.none ? "" : `, otel: ${h.name}`}. Əsas məqsəd gəzmək və yaxşı yemək, alış-veriş yox. Yoxuş və pilləkəni nəzərə al, rahat variant təklif et. İndi Lissabon vaxtı ilə ${n.date}, saat ${n.time}; yer: ${CITY[curCity()].az}.` +
+    (day ? ` Bugünkü plan: ${day.items.filter(forMe).map(i => (i.tl || i.t) + " " + i.n).join("; ")}.` : "") + ` Glória, Bica, Lavra funikulyorları və Santa Justa lifti bağlıdır. 31 dekabrda Lissabon metrosunda, 20:00-dan qatarlarda tətil elan olunub. Donuz əti və spirt olan yeməkləri qeyd et. Sadə Azərbaycan dilində yaz, markdown işarələri (#, *, **) və emoji istifadə etmə.`;
 };
 
 /* ---------- sync shared data (the server answers "same" when nothing changed) ---------- */
@@ -358,7 +363,6 @@ function renderHome() {
 function renderAlerts() {
   const a = [], n = eNow().date;
   if (S.kv.notice && S.kv.notice.text) a.push(`<div class="alert ${S.kv.notice.level === "info" ? "info" : ""}"><div>${esc(S.kv.notice.text)}</div></div>`);
-  if (n === "2026-12-30" || n === "2026-12-31") a.push(`<div class="alert"><div><b>31 dekabr: metro tətili elan olunub</b><span class="sm mute">24 saat. Taksiyə əlavə vaxt ayırın. Son vəziyyət: <a href="https://www.metrolisboa.pt/en/" target="_blank" rel="noopener">metrolisboa.pt</a></span></div></div>`);
   $("#alertsBar").innerHTML = a.join("");
 }
 function renderHero() {
@@ -409,7 +413,7 @@ const prepKey = () => "prep." + (ME || "x");
 function prepGroups() {
   const n = eNow().date, st = LS.get(prepKey(), {});
   return [{ t: "Rezervlər və biletlər", sub: "Hamı üçün ortaqdır: kim edirsə, işarələsin", items: TODO.filter(t => t[2] >= n).map(t => { const p = byId[t[0] === "fado" ? "corrido" : t[0]], tk = p && TICKETS[p.id];
-    return { k: "todo#" + t[0], shared: 1, on: !!S.prog.done["todo#" + t[0]], n: t[1], x: tk ? `<a class="lnk" href="${tk[0]}" target="_blank" rel="noopener">Bilet saytı</a>` : p ? `<button class="lnk" data-tdp="${p.id}">${p.tel ? "Zəng və ünvan" : "Restorana bax"}</button>` : "" }; }) }]
+    return { k: "todo#" + t[0], shared: 1, on: !!S.prog.done["todo#" + t[0]], n: t[1], x: t[3] ? `<a class="lnk" href="${t[3]}" target="_blank" rel="noopener">${t[4]}</a>` : tk ? `<a class="lnk" href="${tk[0]}" target="_blank" rel="noopener">Bilet saytı</a>` : p ? `<button class="lnk" data-tdp="${p.id}">${p.tel ? "Zəng və ünvan" : "Yerə bax"}</button>` : "" }; }) }]
     .concat(PACK.map(([t, l]) => ({ t, items: l.map(x => ({ k: x, on: !!st[x], n: x })) }))).filter(g => g.items.length);
 }
 const prepHtml = gs => gs.map(g => `<div class="pgr"><b>${g.t}</b>${g.sub ? `<div class="sm mute">${g.sub}</div>` : ""}<ul class="list">${g.items.map(i => `<li class="chk ${i.on ? "on" : ""}"><button class="bx" data-pk="${esc(i.k)}" data-sh="${i.shared || ""}" role="checkbox" aria-checked="${i.on}" aria-label="${esc(i.n)}">${i.on ? "✓" : ""}</button><div class="grow"><span data-pt>${esc(i.n)}</span>${i.x ? `<div>${i.x}</div>` : ""}</div></li>`).join("")}</ul></div>`).join("");
@@ -888,9 +892,9 @@ function drawPOI() {
   map.getSource("pois").setData(fc(list.map(p => ({ type: "Feature", properties: { id: p.id, c: p.id === selPoi ? "#C0392B" : CAT[p.cat] ? CAT[p.cat].c : "#888", num: plan ? String(p._n) : "", lbl: short(p.name), plan: plan ? 1 : 0, sel: p.id === selPoi ? 1 : 0 }, geometry: { type: "Point", coordinates: [p.lng, p.lat] } }))));
   renderNear(list, plan);
 }
-function fitCity() { const l = visiblePois(); fitTo(l.concat(meHere() && cityOf(S.me) === S.mapCity ? [S.me] : []).concat(!hotel().none && S.mapCity === "lis" ? [hotel()] : []), 15); }
+function fitCity() { const l = visiblePois(); fitTo(l.concat(meHere() && cityOf(S.me) === S.mapCity ? [S.me] : []).concat(!hotel().none && S.mapCity === hotel().city ? [hotel()] : []), 15); }
 function renderNear(list, plan) {
-  const box = $("#nearBar"), r = meHere() ? S.me : (S.mapCity || "lis") === "lis" ? hotel() : CITY[S.mapCity];
+  const box = $("#nearBar"), r = meHere() ? S.me : (S.mapCity || "lis") === hotel().city ? hotel() : CITY[S.mapCity || "lis"];
   const l = plan ? list : list.map(p => Object.assign({}, p, { _d: dist(r, p) })).sort((a, b) => a._d - b._d).slice(0, 12);
   box.innerHTML = (plan ? `<div class="nc" style="background:var(--ink);color:#fff"><b>📅 ${dLabel(tripDay().d)} planı</b><span style="color:#d8cdbb">kateqoriya seç ↑</span></div>` : "") + l.map(p => `<button class="nc" data-p="${p.id}"><b>${plan ? `<em style="background:${CAT[p.cat].c}">${p._n}</em>` : CAT[p.cat].e}${esc(short(p.name))}</b><span>${plan ? p._t : fmtKm(p._d != null ? p._d : dist(r, p))}</span></button>`).join("");
   box.hidden = !l.length; box.scrollLeft = 0;
@@ -922,7 +926,7 @@ function mapFriends() {
   friendsList().forEach(f => { const el = document.createElement("div"); el.className = "friend"; el.innerHTML = `<i>${esc(f.n[0])}</i>${esc(f.n)}`; el.onclick = ev => { ev.stopPropagation(); groupSheet(); }; MK.fr.push(addMk(el, f.lng, f.lat, "left")); });
 }
 const gname = p => (String(p.name).match(/\(([^)]+)\)/) && /[a-z]/i.test(p.name) && ["gor", "deniz", "menzere"].includes(p.cat) ? p.name.match(/\(([^)]+)\)/)[1] : short(p.name));
-const gPlace = p => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(gname(p) + " " + ({ sin: "Sintra", cas: "Cascais" }[p.city] || "Lisboa"))}`;
+const gPlace = p => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(gname(p) + " " + ({ sin: "Sintra", cas: "Cascais", far: "Faro", alg: "Algarve" }[p.city] || "Lisboa"))}`;
 const gDir = (p, mode) => `https://www.google.com/maps/dir/?api=1${meHere() ? `&origin=${S.me.lat},${S.me.lng}` : ""}&destination=${p.lat},${p.lng}&travelmode=${mode || "driving"}`;
 const uberLink = p => `https://m.uber.com/ul/?action=setPickup&pickup=my_location&dropoff[latitude]=${p.lat}&dropoff[longitude]=${p.lng}&dropoff[nickname]=${encodeURIComponent(short(p.name))}`;
 function openSheet(html) { $("#sheetBody").innerHTML = html; $("#sheet").scrollTop = 0; $("#sheet").classList.add("on"); }
@@ -944,7 +948,7 @@ function openPoi(p) {
 async function routeTo(p) {
   if (!p) return; if (!map) initMap(); useTrack("route");
   const from = meHere() ? S.me : hotel();
-  const fromTxt = meHere() ? "Sənin yerindən" : hotel().none ? "Rossio meydanından (yerin məlum deyil)" : "Oteldən (yerin məlum deyil)";
+  const fromTxt = meHere() ? "Sənin yerindən" : hotel().none ? "Mərkəzdən (yerin məlum deyil)" : "Oteldən (yerin məlum deyil)";
   const d = dist(from, p), walk = d < 1500;
   openSheet(`<h3 style="font-size:21px;margin-right:36px">→ ${esc(short(p.name))}</h3><div class="mt"><span class="spin"></span> Marşrut…</div>`);
   let line = [from, p], meters = Math.round(d * 1.35), mins = walk ? walkMin(d) : carMin(d), real = false;
@@ -1172,7 +1176,7 @@ function openMore(k) {
 /* ---------- food ---------- */
 let foodTab = "dish", foodCity = null;
 function foodScreen() {
-  const c = foodCity || curCity(), r = meHere() ? S.me : c === "lis" ? hotel() : CITY[c];
+  const c = foodCity || curCity(), r = meHere() ? S.me : c === hotel().city ? hotel() : CITY[c];
   const places = POI.filter(p => ["yemek", "sirin", "seher"].includes(p.cat) && p.city === c).map(p => ({ p, d: dist(r, p), o: openState(p) })).sort((a, b) => a.d - b.d);
   moreScreen("Yemək", `<div class="seg" id="fdT"><button data-t="dish" class="${foodTab === "dish" ? "on" : ""}">Nə yeyək</button><button data-t="place" class="${foodTab === "place" ? "on" : ""}">Harada</button></div>
    ${foodTab === "dish" ? `<label class="btn wide mt file">Menyunun şəklini çək, tərcümə edim<input type="file" accept="image/*" id="fdMenu"></label>${FOOD.map(f => `<div class="card mt dish"><div class="e">${f.e}</div><div class="grow"><div class="chead"><b>${esc(f.n)}</b><span class="sm mute" style="white-space:nowrap">${f.p}</span></div>${f.pork ? `<span class="pill closed">donuz əti</span>` : ""}${f.alc ? `<span class="pill closed">spirtli</span>` : ""}<div class="mute">${esc(f.d)}</div>${f.w.map(i => `<button class="lnk" data-fp="${i}">${esc(short(byId[i].name))}</button>`).join("")}</div></div>`).join("")}`
@@ -1185,9 +1189,10 @@ function foodScreen() {
 
 /* ---------- hotel ---------- */
 function hotelScreen() {
-  const h = hotel();
-  moreScreen("Otel", h.none ? `<div class="card"><b>Otel hələ seçilməyib</b><div class="mute mt">Seçilən kimi burada ünvan, xəritədə nişan və oteldən çıxış saatları görünəcək.</div></div>` : `<div class="card"><b style="font-size:19px">${esc(h.name)}</b><div class="mute">${esc(h.addr)}</div>${h.ci || h.co ? `<div class="sm mt">Giriş ${esc(h.ci || "—")}, çıxış ${esc(h.co || "—")}</div>` : ""}${h.note ? `<div class="sm mt">${esc(h.note)}</div>` : ""}<div class="row mt">${h.phone ? `<a class="btn grow s" href="tel:${esc(h.phone.replace(/[^+\d]/g, ""))}">Zəng</a>` : ""}<button class="btn grow s" id="htD">Sürücüyə göstər</button><button class="btn grow s" id="htM">Xəritə</button><button class="btn grow s" id="htT">Taksi</button></div></div>`);
-  if ($("#htD")) { $("#htD").onclick = () => driverCard(h); $("#htT").onclick = () => taxiFor(h); $("#htM").onclick = () => { goView("map"); setTimeout(() => { S.mapCity = "lis"; renderFilters(); drawPOI(); mapHotel(); mapGo(h.lat, h.lng, 15); openPoi(h); }, 300); }; }
+  const l = HOTELS(), last = l[l.length - 1], rng = h => h.from && h.to ? `${dLabel(h.from)} – ${dLabel(h.to)}` : "";
+  moreScreen("Otel", l.map((h, i) => `<div class="card mt"><div class="sm blue"><b>${CITY[h.city].az}${rng(h) ? ", " + rng(h) : ""}</b></div><b style="font-size:19px">${esc(h.name)}</b><div class="mute">${esc(h.addr)}</div>${h.ci || h.co ? `<div class="sm mt">Giriş ${esc(h.ci || "—")}, çıxış ${esc(h.co || "—")}</div>` : ""}${h.note ? `<div class="sm mt">${esc(h.note)}</div>` : ""}<div class="row mt">${h.phone ? `<a class="btn grow s" href="tel:${esc(h.phone.replace(/[^+\d]/g, ""))}">Zəng</a>` : ""}<button class="btn grow s" data-hd="${i}">Sürücüyə göstər</button><a class="btn grow s" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(h.name + " " + h.addr)}" target="_blank" rel="noopener">Xəritə</a><button class="btn grow s" data-ht="${i}">Taksi</button></div></div>`).join("")
+    + (!last || last.city === "lis" ? `<div class="card mt"><div class="sm blue"><b>Faro, 29 dekabrdan</b></div><b>Hələ seçilməyib</b><div class="mute">Seçilən kimi burada özü görünəcək.</div></div>` : ""));
+  $$("[data-hd]").forEach(b => b.onclick = () => driverCard(l[b.dataset.hd])); $$("[data-ht]").forEach(b => b.onclick = () => taxiFor(l[b.dataset.ht]));
 }
 function sosScreen() {
   const h = hotel();
@@ -1342,6 +1347,7 @@ function boot2() {
   // in Safari the personal link stays in the address, so “Add to Home Screen” saves it inside the icon
   if (isStandalone() && /[?&](k|u)=/.test(location.search)) history.replaceState(null, "", location.pathname);
   setInterval(() => { if (!document.hidden && !userBusy()) { renderHero(); renderStrip(); } }, 60000);
+  setInterval(() => { if (!document.hidden && !userBusy() && !$("#bigModal").classList.contains("on")) checkVersion(); }, 180000);
 }
 let touchAt = 0; document.addEventListener("touchstart", () => touchAt = Date.now(), { passive: true });
 const userBusy = () => Date.now() - touchAt < 4000 || typing();

@@ -6,6 +6,8 @@ const CITY = {
   lis: { az: "Lissabon", lat: 38.7139, lng: -9.1394, bb: [38.66, 38.86, -9.26, -8.98], e: "🌉" },
   sin: { az: "Sintra", lat: 38.7939, lng: -9.3907, bb: [38.76, 38.86, -9.46, -9.32], e: "🏰" },
   cas: { az: "Kaşkayş", lat: 38.6979, lng: -9.4215, bb: [38.67, 38.8, -9.52, -9.36], e: "🌊" },
+  far: { az: "Faro", lat: 37.0165, lng: -7.9352, bb: [36.94, 37.07, -8.04, -7.86], e: "⛵" },
+  alg: { az: "Alqarve", lat: 37.0891, lng: -8.2479, bb: [36.94, 37.4, -9.02, -7.38], e: "🏖" },
 };
 const CAT = {
   gor: { az: "Görməli", c: "#1D4E9E", e: "🏛" }, menzere: { az: "Mənzərə", c: "#D9822B", e: "🌇" }, yemek: { az: "Restoran", c: "#C8374B", e: "🍽" },
@@ -73,9 +75,35 @@ const P = [
  ["marinferno","Mar do Inferno","yemek","cas",38.69097,-9.43003,"Boca do Inferno-nun yanında, okean mənzərəli balıq restoranı."],
  ["baia","Baía do Peixe","yemek","cas",38.69562,-9.41979,"Kaşkayş sahilində balıq və dəniz məhsulları."],
  ["pescadoras","As Pescadoras","yemek","cas",38.71184,-9.43169,"Sərfəli və çox sevilən balıq restoranı, mərkəzdən bir az kənarda."],
+ ["amor","O Madeirense (Amoreiras)","yemek","lis",38.72285,-9.16178,"Otelə 2–3 dəqiqə, Amoreiras mərkəzinin içində. Madeyra mətbəxi: şişdə mal əti."],
+ ["greens","Honest Greens (Amoreiras)","yemek","lis",38.72274,-9.16073,"Otelə yaxın, yüngül və sürətli: köz toyuğu, balıq, salat. 08:30-dan."],
+ ["fpier","Ria Formosa qayıq turları","deniz","far",37.01533,-7.93725,"Laqunun adaları və quşları, sakit su. Turlar Faronun kiçik limanından çıxır."],
+ ["bivar","Manuel Bivar bağı","gor","far",37.0164,-7.9357,"Liman yanındakı mərkəzi bağ. Yeni il konserti və atəşfəşanlıq buradadır."],
+ ["farold","Faro köhnə şəhəri","gor","far",37.01346,-7.93305,"Qala divarları içində sakit daş küçələr, portağal ağacları, bacalarda leylək yuvaları."],
+ ["farose","Faro kafedralı","gor","far",37.01335,-7.93475,"XIII əsrdən. Qülləsindən laqun və adalar görünür."],
+ ["local","Local by Góis","yemek","far",37.0184,-7.93417,"Çox sevilən, yerli məhsullarla portuqal mətbəxi. Kiçikdir, rezerv edin."],
+ ["lodo","LODO Marisqueira","yemek","far",37.01715,-7.93595,"Dəniz məhsulları: Ria Formosa ilbizləri, krevet, dəniz məhsullu düyü. Günboyu açıqdır."],
+ ["escama","Escama","yemek","far",37.0167,-7.93528,"Müasir tərzdə təzə balıq. Bazar ertəsi və çərşənbə axşamı bağlıdır."],
+ ["ricky","Tasca do Ricky","yemek","far",37.01835,-7.93754,"Balaca, səmimi yer, yalnız axşam. Rezerv edin."],
+ ["branco","Chefe Branco","yemek","far",37.02088,-7.93838,"Sadə, sərfəli yerli restoran: köz balığı, kataplana."],
+ ["chelsea","Chelsea Coffee & Brunch","seher","far",37.01608,-7.93373,"Mərkəzdə səhər yeməyi və branç."],
+ ["centeio","Centeio qənnadısı","sirin","far",37.01898,-7.92913,"Səhər 07:00-dan təzə çörək və şirniyyat."],
+ ["farst","Faro stansiyası","yol","far",37.0189,-7.9401,"Lissabon Oriente-yə qatar ~3–3,5 saat."],
+ ["marinha","Marinha çimərliyi, baxış nöqtəsi","deniz","alg",37.09001,-8.41248,"Alqarvenin ən məşhur mənzərəsi: narıncı qayalar və təbii tağlar. Yuxarıdan baxmaq kifayətdir."],
+ ["piedade","Ponta da Piedade (Laquş)","deniz","alg",37.07988,-8.66859,"Okeandan çıxan qaya sütunları və mağaralar. Yuxarıda rahat taxta yol var."],
+ ["lagosc","Laquş köhnə mərkəzi (Lagos)","gor","alg",37.1021,-8.6731,"Divarlı köhnə dənizçi şəhəri, piyada küçələr, balıq restoranları."],
+ ["tavira","Tavira","gor","alg",37.1254,-7.65126,"Çay kənarında ağ evlər, köhnə körpü, qala bağı. Alqarvenin ən zərif şəhərciyi."],
+ ["albuf","Albufeira, Praia dos Pescadores","deniz","alg",37.0866,-8.2519,"Köhnə mərkəzin altındakı çimərlik."],
 ];
 const ALL = "00:00-24:00";
 const EX = {
+ amor: { h: "12:00-22:30", eu: 2, tel: "+351213830827" }, greens: { h: "08:30-24:00", eu: 2, tel: "+351923217520" },
+ fpier: { h: "09:00-18:00", ease: 1, tel: "+351918720002", en: "Oturaq gəzinti. Küləkli gündə turlar ləğv oluna bilər." }, bivar: { free: 1, ease: 1 }, farold: { free: 1, ease: 1, en: "Düzdür, amma daş döşəmə hamar deyil." },
+ farose: { h: ["10:00-18:00","10:00-18:00","10:00-18:00","10:00-18:00","10:00-18:00","09:30-15:00",null], ease: 2, en: "Qüllədə dar pilləkən var, kilsənin özü rahatdır.", tel: "+351289823018" },
+ local: { h: ["11:00-22:00","11:00-16:00","11:00-22:00","11:00-21:30","11:00-22:00","11:00-22:00",null], eu: 2, rz: 1, tel: "+351289055019" }, lodo: { h: "12:00-23:00", eu: 3, tel: "+351968623355" },
+ escama: { h: [null,null,"12:00-23:00","12:00-23:00","12:00-23:00","12:00-23:00","12:00-23:00"], eu: 3, rz: 1, tel: "+351913802313" }, ricky: { h: ["19:00-22:00","19:00-22:00","19:00-22:00","19:00-22:00","19:00-22:00","19:00-22:00",null], eu: 2, rz: 1 },
+ branco: { h: ["12:00-22:30",null,"18:30-22:30","12:00-22:30","12:00-22:30","12:00-22:30","12:00-22:30"], eu: 2, tel: "+351289807584" }, chelsea: { h: "08:00-20:00", eu: 1, tel: "+351917278804" }, centeio: { h: ["07:00-20:00","07:00-20:00","07:00-20:00","07:00-20:00","07:00-20:00","07:00-13:00","07:00-13:00"], tel: "+351289813752" },
+ marinha: { free: 1, ease: 1, en: "Baxış nöqtəsi dayanacağın yanındadır. Çimərliyə isə uzun pilləkən enir." }, piedade: { free: 1, ease: 2, en: "Yuxarıdakı taxta yol rahatdır, suya təxminən 200 pillə enir." }, lagosc: { free: 1, ease: 1 }, tavira: { free: 1, ease: 1 }, albuf: { free: 1, ease: 2 },
  comercio: { free: 1, ease: 1 }, rossio: { free: 1, ease: 1 }, arco: { h: "10:00-19:00", ease: 2, en: "Lift var, sonda qısa dar pilləkən." },
  carmo: { h: ["10:00-18:00","10:00-18:00","10:00-18:00","10:00-18:00","10:00-18:00","10:00-18:00",null], ease: 1, tel: "+351213460473" },
  sroque: { h: ["13:00-18:00","10:00-18:00","10:00-18:00","10:00-18:00","10:00-18:00","10:00-18:00","10:00-18:00"], free: 1, ease: 1 },
@@ -108,7 +136,7 @@ const byId = Object.fromEntries(POI.map(p => [p.id, p]));
 // k = main stop, opt = optional, who = only for these people, dep = [lat,lng] first stop from the hotel.
 // day: brief = morning note time (none = no note), eve = [title, text] sent 20:00 that evening, absent = not there yet ----------
 const FIVE = ["Asad", "Kəmalə", "Samir", "Səlmi", "Selin"];
-const PLAN0 = { v: 2, days: [
+const PLAN0 = { v: 3, days: [
  { d: "2026-12-26", city: "lis", w: "Şənbə", title: "Barselona üzərindən Lissabona", brief: "10:15", absent: ["Maksud"], tip: "Barselonada saat Bakıdan 3, Lissabonda 4 saat geridir.", items: [
   { t: "02:50", tl: "06:50", n: "Bakı → Barselona uçuşu", s: "Barselona uçuşu", x: "Hava limanında 03:50-də olun. Baqajı Barselonada götürəcəksiniz.", k: 1 },
   { t: "08:45", tl: "09:45", n: "Barselonaya gəliş, Terminal 2", x: "Şengenə giriş buradadır. Barmaq izi və üz şəkli götürülə bilər, növbə uzun ola bilər. Baqajı götürün, pulsuz avtobusla Terminal 1-ə keçin (~10 dəq)." },
@@ -116,7 +144,8 @@ const PLAN0 = { v: 2, days: [
   { t: "11:01", tl: "12:00", n: "Şəhərə qısa çıxış", x: "Yalnız 11:00-dək nəzarətdən çıxsanız. Aerobús mərkəzə ~35 dəqiqədir. Ən gec 13:30-da Terminal 1-də olun. Yorğunsunuzsa, hava limanında qalın.", opt: 1 },
   { t: "14:50", tl: "15:50", n: "Barselona → Lissabon uçuşu", s: "Lissabon uçuşu", x: "Terminal 1.", k: 1 },
   { t: "16:55", n: "Lissabona gəliş", x: "7 yerlik Uber/Bolt “XL” sifariş edin və ya iki taksi götürün. Mərkəzə ~20–30 dəq.", p: "lisair" },
-  { t: "19:30", n: "Mərkəzdə yüngül şam yeməyi", s: "şam yeməyi", x: "İlk axşam üçün sadə və yaxın: dəniz məhsullu düyü (arroz de marisco) paylaşın.", p: "uma", k: 1 },
+  { t: "18:00", n: "Otelə yerləşmə", x: "Giriş 15:00-dandır. Qeydiyyatda pasportlar lazımdır.", p: "hotel" },
+  { t: "19:30", n: "Mərkəzdə yüngül şam yeməyi", s: "şam yeməyi", x: "İlk axşam üçün sadə və yaxın: dəniz məhsullu düyü (arroz de marisco) paylaşın. Yorğunsunuzsa, otelin yanında: O Madeirense.", p: "uma", k: 1 },
   { t: "21:00", n: "Rossio və Baixanın bayram işıqları", x: "Düz yol, 15–20 dəqiqəlik gəzinti.", p: "rossio", opt: 1 } ] },
  { d: "2026-12-27", city: "lis", w: "Bazar", title: "Baixa, qala və fado axşamı", brief: "09:00", eve: ["Sabah Sintra", "Çıxış 09:15. Pena biletinin vaxtını yoxlayın, isti gödəkçə götürün."], tip: "Yoxuşa taksi və ya tuk-tuk ilə qalxın, aşağı piyada enin. Maksud bu gün qoşulur.", items: [
   { t: "10:00", n: "Branç", x: "Baixada, 08:00-dan açıqdır.", p: "brunch", dep: [38.7088, -9.13447] },
@@ -127,49 +156,50 @@ const PLAN0 = { v: 2, days: [
   { t: "16:30", n: "Gün batımı: Portas do Sol", x: "Gün ~17:20-də batır. Terrasda kafe var.", p: "portas" },
   { t: "17:45", n: "Otelə qayıdış, istirahət" },
   { t: "20:00", n: "Fado ilə şam yeməyi", s: "fado axşamı", x: "Canlı fado, ~3 saat. Rezervi dərhal edin: sayt e-poçtla təsdiq istəyir. Yer olmasa — Fado ao Carmo.", p: "corrido", k: 1 } ] },
- { d: "2026-12-28", city: "sin", w: "Bazar ertəsi", title: "Sintra sarayları", pt: [38.7939, -9.3907], tip: "Sintra Lissabondan 3–5 dərəcə soyuq və rütubətli olur. Tufan olsa saraylar bağlana bilər — səhər saytı yoxlayın.", items: [
+ { d: "2026-12-28", city: "sin", w: "Bazar ertəsi", title: "Sintra sarayları", pt: [38.7939, -9.3907], eve: ["Sabah Belem, sonra Faro", "Çamadanları səhər hazır edin, otaqdan çıxış 12:00-dəkdir."], tip: "Sintra Lissabondan 3–5 dərəcə soyuq və rütubətli olur. Tufan olsa saraylar bağlana bilər — səhər saytı yoxlayın.", items: [
   { t: "09:15", n: "Lissabon → Pena sarayı", s: "Sintraya çıxış", x: "Ən rahatı 7 yerlik Bolt/Uber və ya sürücülü minivendir (~45 dəq). Alternativ: Rossio stansiyasından qatar ~40 dəq, sonra yerli taksi.", p: "rossiost" },
   { t: "10:30", n: "Pena sarayı", s: "Pena sarayı", x: "Biletdəki vaxta görə gəlin. Park girişindən saraya servis avtobusu götürün.", p: "pena", k: 1 },
   { t: "13:00", n: "Sintra mərkəzində nahar", s: "nahar", x: "Balıq və ya “bitoque” (mal əti).", p: "cantinho", k: 1 },
   { t: "14:15", n: "Travesseiro — Sintranın şirniyyatı", x: "Badam kremli isti qat xəmir. Girişdə nömrə götürün.", p: "piriquita" },
   { t: "15:00", n: "Quinta da Regaleira", s: "Regaleira bağı", x: "Bağ, tunellər, məşhur quyu. Pilləkən istəməyənlər üçün: Sintra milli sarayı, düz mərkəzdədir.", p: "regaleira", k: 1 },
+  { t: "16:45", n: "Gün batımı: Roka burnu", x: "Sintradan maşınla ~35 dəq. Gün ~17:20-də batır, Avropanın ən qərb nöqtəsi. Yalnız maşın varsa və hava açıqdırsa.", p: "roca", opt: 1 },
   { t: "17:15", n: "Lissabona qayıdış", x: "~45 dəq, axşam tıxac ola bilər." },
   { t: "19:30", n: "Otelə yaxın sakit şam", x: "Yorğun gün idi. Toyuq piri-piri və ya şorba.", opt: 1 } ] },
- { d: "2026-12-29", city: "lis", w: "Çərşənbə axşamı", title: "Belem və çay sahili", brief: "09:00", pt: [38.697, -9.206], tip: "Belem tam düzdür, rahat gündür. Monastırın biletini əvvəlcədən onlayn alın.", items: [
-  { t: "10:00", n: "Jeronimuş monastırı", s: "Jeronimuş", x: "Kilsə pulsuz, həyət biletlə. Vasko da Qamanın məzarı girişdə solda.", p: "jeronimos", k: 1, dep: [38.69789, -9.2067] },
-  { t: "11:45", n: "Pastéis de Belém", s: "Pastéis de Belém", x: "İçəridə masa istəyin. Üstünə darçın və şəkər tozu səpin.", p: "pasteis", k: 1 },
-  { t: "12:30", n: "Kəşflər abidəsi və sahil", x: "Liftlə yuxarı qalxmaq olur.", p: "padrao" },
-  { t: "13:15", n: "Nahar Belemdə", s: "nahar", x: "Guelra — balıq. Alternativ: Jardins de Belém (böyük terras).", p: "guelra", k: 1 },
-  { t: "15:00", n: "Belem qülləsi", x: "Çöldən baxmaq kifayətdir, içəri çox dar pilləkəndir.", p: "belemtower" },
-  { t: "16:00", n: "LX Factory", x: "Kafe, kitab mağazası, qalereyalar.", p: "lx", opt: 1 },
-  { t: "19:30", n: "Şam: Time Out Market", x: "Hərə öz istədiyini alır. 19:00-dan əvvəl masa tapmaq asandır.", p: "timeout" } ] },
- { d: "2026-12-30", city: "cas", w: "Çərşənbə", title: "Atlantik sahili və Kaşkayş", brief: "09:00", pt: [38.6979, -9.4215], eve: ["Sabah metro tətildədir", "24 saatlıq tətil elan olunub. Mərkəzdə qalın, taksiyə əlavə vaxt ayırın. Yeni il şamının rezervini yoxlayın."], tip: "Külək güclü olur: şərf və papaq götürün.", items: [
-  { t: "10:00", n: "Lissabon → Roka burnu", x: "7 yerlik maşınla ~45 dəq. Sürücü ilə yarım günə razılaşmaq ən rahatıdır.", dep: [38.72, -9.17] },
-  { t: "11:00", n: "Roka burnu — Avropanın sonu", s: "Roka burnu", x: "~40 dəqiqə kifayətdir.", p: "roca", k: 1 },
-  { t: "12:00", n: "Guincho çimərliyi", x: "Okean yolu ilə qısa dayanacaq.", p: "guincho" },
-  { t: "12:45", n: "Boca do Inferno", x: "Dalğaların qayaya çırpılmasına yuxarıdan baxın.", p: "boca" },
-  { t: "13:15", n: "Okean kənarında nahar", s: "okean kənarında nahar", x: "Köz balığı və ya krevet. Adətən çərşənbə bağlıdır, amma 30 dekabr üçün açıq göstərilib — zənglə təsdiqləyin və rezerv edin. Daha sərfəlisi: As Pescadoras.", p: "marinferno", k: 1 },
-  { t: "15:00", n: "Kaşkayşın köhnə mərkəzi", s: "Kaşkayş", x: "Düz piyada küçələr, liman, dondurma.", p: "casst", k: 1 },
-  { t: "16:45", n: "Lissabona qayıdış", x: "Sahil qatarı ~40 dəq (Cais do Sodré) və ya maşın." },
-  { t: "20:00", n: "Şam: O Português Chiado", x: "Bacalhau à brás yemək üçün yaxşı yerdir.", p: "portugues", opt: 1 } ] },
- { d: "2026-12-31", city: "lis", w: "Cümə axşamı", title: "Yeni il gecəsi", brief: "10:00", tip: "Metroda 24 saatlıq tətil elan olunub. Ötən il mərkəzə maşın girişi 16:00-dan bağlanmışdı: axşam otelə piyada qayıtmağı planlaşdırın.", items: [
-  { t: "11:00", n: "Şiado: A Brasileira və Bertrand", s: "Şiadoda qəhvə", x: "Gec başlayın. Qəhvə, dünyanın ən köhnə kitab evi.", p: "brasileira", k: 1, dep: [38.7107, -9.14203] },
-  { t: "12:00", n: "Karmo monastırı və ya São Roque", x: "Bayram günü saatlar qısala bilər.", p: "carmo", opt: 1 },
-  { t: "13:30", n: "Nahar", x: "Axşam restoranlar gec və baha olacaq, günorta yaxşı yeyin.", p: "emalta" },
-  { t: "15:00", n: "Oteldə istirahət", x: "Gecə uzundur." },
-  { t: "20:00", n: "Yeni il şam yeməyi", s: "bayram şamı", x: "Rezervsiz yer tapılmır. Rezervi “Biletlər” bölməsinə yazın, vaxtında xatırladılacaq.", k: 1 },
-  { t: "22:15", n: "Terreiro do Paço", s: "meydan", x: "Konsert 21:30-dan. Girişdə çanta yoxlanır: şüşə butulka və çətir buraxılmır. İzdiham istəməyənlər çay sahilində bir az kənarda dayansın.", p: "comercio", k: 1 },
-  { t: "23:58", tl: "00:00", n: "Atəşfəşanlıq, 10 dəqiqə", x: "Dron şousu ilə geri sayım. Əvvəlcədən görüş nöqtəsi təyin edin, şəbəkə yüklənə bilər.", p: "comercio" } ] },
- { d: "2027-01-01", city: "lis", w: "Cümə", title: "Sakit gün və okeanarium", brief: "10:30", pt: [38.7635, -9.0937], tip: "Bayram günüdür: abidələr bağlı, çox kafe gec açılır.", items: [
-  { t: "11:30", n: "Gec səhər yeməyi", x: "Otelə yaxın, açıq olanı seçin.", p: "brunch" },
-  { t: "13:00", n: "Lissabon Okeanariumu", s: "Okeanarium", x: "Bu gün 11:00–20:00 açıqdır. Biletin onlaynı 10% ucuzdur. ~2 saat.", p: "oceanario", k: 1, dep: [38.76354, -9.09374] },
-  { t: "15:15", n: "Gec nahar: Submerso", s: "nahar", x: "Okeanariumun binasındadır. Bu gün üçün saatını telefonla dəqiqləşdirin.", p: "submerso", k: 1 },
-  { t: "16:30", n: "Kanat yolu ilə çay üstü", x: "Oturaq gəzinti, 8–12 dəq. 18:00-dək.", p: "telecabine", opt: 1 },
-  { t: "19:30", n: "Vida şamı", s: "vida şamı", x: "Hamının birlikdə son axşamı.", p: "cataplana", k: 1 },
-  { t: "21:00", n: "Çamadanlar", x: "Sabah çıxış günüdür." } ] },
- { d: "2027-01-02", city: "lis", w: "Şənbə", title: "Yola düşmə günü", brief: "09:00", tip: "Hava limanına ən gec 3 saat əvvəl gəlin.", items: [
-  { t: "09:30", n: "Səhər yeməyi və son pastel de nata", x: "Evə qutu götürmək olar, 1–2 gün qalır.", p: "mantaug" },
-  { t: "10:30", n: "Oteldən hava limanına", s: "hava limanına çıxış", x: "Barselona və Amsterdam reysləri Terminal 1-dəndir. Maksud öz uçuş saatına baxsın.", p: "lisair", k: 1 },
+ { d: "2026-12-29", city: "lis", w: "Çərşənbə axşamı", title: "Səhər Belem, axşam Faro", brief: "09:00", pt: [38.697, -9.206], tip: "Otaqdan çıxış 12:00-dəkdir: çamadanları səhər 09:30-da resepsiyaya verin. Faro oteli seçiləndən sonra axşam proqramı dəqiqləşəcək.", items: [
+  { t: "09:30", n: "Oteldən çıxış, çamadanlar", x: "Çamadanlar resepsiyada qalsın və ya 7 yerlik maşın varsa, içində." },
+  { t: "10:00", n: "Jeronimuş monastırı", s: "Jeronimuş", x: "Kilsə pulsuz, həyət biletlə. Vasko da Qamanın məzarı girişdədir.", p: "jeronimos", k: 1, dep: [38.69789, -9.2067] },
+  { t: "11:30", n: "Pastéis de Belém", s: "Pastéis de Belém", x: "İçəridə masa istəyin. Üstünə darçın və şəkər tozu səpin.", p: "pasteis", k: 1 },
+  { t: "12:15", n: "Kəşflər abidəsi və Belem qülləsi", x: "Sahil boyu düz gəzinti, qülləyə çöldən baxmaq kifayətdir.", p: "padrao" },
+  { t: "13:00", n: "Nahar Belemdə", x: "Guelra — balıq. Alternativ: Jardins de Belém (böyük terras).", p: "guelra" },
+  { t: "14:30", n: "Lissabon → Faro", s: "Faroya yola düşmə", x: "Ən rahatı 7 yerlik maşındır, ~2 saat 45 dəq. Qatar Oriente stansiyasından 3–3,5 saatdır, günə 5 reys var: bileti əvvəlcədən cp.pt saytında alın.", k: 1 },
+  { t: "17:30", n: "Faroya gəliş, otelə yerləşmə" },
+  { t: "19:30", n: "Dəniz məhsulları ilə şam", x: "Yerli Ria Formosa ilbizləri və dəniz məhsullu düyü.", p: "lodo" } ] },
+ { d: "2026-12-30", city: "far", w: "Çərşənbə", title: "Faro və Ria Formosa", brief: "09:00", pt: [37.0165, -7.9352], tip: "Rahat, düz şəhər: hər yer piyada 10–15 dəqiqədir.", items: [
+  { t: "10:30", n: "Ria Formosa qayıq turu", s: "qayıq turu", x: "Laqun və adalar, ~2 saat. Bir gün əvvəl zənglə yer götürün, isti geyinin.", p: "fpier", k: 1 },
+  { t: "13:00", n: "Nahar: Local by Góis", s: "nahar", x: "Kiçik yerdir, 7 nəfər üçün rezerv lazımdır.", p: "local", k: 1 },
+  { t: "14:45", n: "Köhnə şəhər: divarlar və küçələr", s: "köhnə şəhər", x: "Arco da Vila-dan girin, tağın üstündə leylək yuvası var.", p: "farold", k: 1 },
+  { t: "15:30", n: "Faro kafedralı", x: "18:00-dək açıqdır.", p: "farose", opt: 1 },
+  { t: "16:45", n: "Limanda gün batımı", x: "Laqunun üstündə gün ~17:20-də batır.", p: "bivar" },
+  { t: "19:30", n: "Şam: Chefe Branco", x: "Sadə yerli mətbəx, 18:30-dan açıqdır.", p: "branco" } ] },
+ { d: "2026-12-31", city: "alg", w: "Cümə axşamı", title: "Alqarve qayaları və Yeni il", brief: "09:00", pt: [37.0891, -8.2479], tip: "Bu gün üçün maşın lazımdır. Qatarlarda 20:00-dan tətil elan olunub.", items: [
+  { t: "10:00", n: "Faro → Marinha çimərliyi", x: "Maşınla ~50 dəq." },
+  { t: "11:00", n: "Marinha: narıncı qayalar", s: "Marinha qayaları", x: "Yuxarıdakı baxış nöqtəsi kifayətdir, ~40 dəq.", p: "marinha", k: 1 },
+  { t: "12:30", n: "Ponta da Piedade", x: "Taxta yolla rahat gəzinti.", p: "piedade" },
+  { t: "13:30", n: "Laquşda nahar", s: "Laquşda nahar", x: "Köhnə mərkəzdə köz balığı. Bayram günü mətbəx tez bağlana bilər.", p: "lagosc", k: 1 },
+  { t: "15:00", n: "Faroya qayıdış, istirahət", x: "~1 saat. Gecə uzundur." },
+  { t: "20:00", n: "Yeni il şam yeməyi", s: "bayram şamı", x: "Rezervsiz yer tapmaq çətindir. Rezervi “Biletlər” bölməsinə yazın, vaxtında xatırladılacaq.", k: 1 },
+  { t: "22:00", n: "Manuel Bivar bağında konsert", x: "Giriş pulsuzdur. Qayıdanda taksi çətin ola bilər, otelə piyada yolu əvvəlcədən yoxlayın.", p: "bivar" },
+  { t: "23:58", tl: "00:00", n: "Atəşfəşanlıq", x: "Sonra Karetus konserti, 01:30-dək.", p: "bivar" } ] },
+ { d: "2027-01-01", city: "alg", w: "Cümə", title: "Sakit gün: Tavira", brief: "10:30", pt: [37.1254, -7.6513], eve: ["Sabah 07:30 çıxış", "Farodan Lissabon hava limanına ~2 saat 45 dəqiqədir. Çamadanları bu axşam yığın."], tip: "Bayram günüdür, çox yer bağlıdır. Nahar yerini zənglə yoxlayın.", items: [
+  { t: "11:30", n: "Gec səhər yeməyi", x: "Açıq olanı seçin." },
+  { t: "13:00", n: "Tavira", s: "Tavira gəzintisi", x: "Farodan maşınla ~35 dəq. Çay kənarı, köhnə körpü, ağ evlər.", p: "tavira", k: 1 },
+  { t: "14:00", n: "Çay kənarında nahar", s: "nahar", x: "Tavira ahtapotu ilə məşhurdur.", p: "tavira", k: 1 },
+  { t: "17:00", n: "Albufeirada gün batımı konserti", x: "Carolina Deslandes, çimərlikdə, pulsuz. Farodan ~40 dəq.", p: "albuf", opt: 1 },
+  { t: "19:30", n: "Vida şamı", s: "vida şamı", x: "Hamının birlikdə son axşamı. LODO və ya otelə yaxın yer, əvvəlcədən zəng edin.", p: "lodo", k: 1 },
+  { t: "21:00", n: "Çamadanlar", x: "Sabah 07:30-da çıxış." } ] },
+ { d: "2027-01-02", city: "lis", w: "Şənbə", title: "Yola düşmə günü", fly: "Farodan çıxış 07:30.", tip: "Farodan hava limanına ~2 saat 45 dəqiqədir. Tıxac üçün ehtiyat vaxt qoyulub.", items: [
+  { t: "07:30", n: "Faro → Lissabon hava limanı", s: "Farodan çıxış", x: "7 yerlik maşını bir gün əvvəl təsdiqləyin. Səhər yeməyini özünüzlə götürün.", k: 1 },
+  { t: "10:30", n: "Hava limanı, Terminal 1", x: "Barselona və Amsterdam reysləri Terminal 1-dəndir. Maksud öz uçuş saatına baxsın.", p: "lisair" },
   { t: "14:05", n: "Lissabon → Barselona uçuşu", s: "Barselona uçuşu", x: "17:05-də enirsiniz. Bakı reysi 3 yanvar 10:45-də, Terminal 2-dəndir.", k: 1, who: FIVE },
   { t: "15:35", n: "Lissabon → Amsterdam uçuşu", s: "Amsterdam uçuşu", x: "19:30-da enirsən.", k: 1, who: ["Ziya"] },
   { t: "15:36", tl: "—", n: "Sənin uçuşun", x: "Saatını “Uçuşlarım” bölməsinə yaz, burada görünəcək.", who: ["Maksud"], fly: 1 } ] },
@@ -229,11 +259,13 @@ const TICKETS = {
  regaleira: ["https://www.regaleira.pt", "30 dəqiqəlik vaxt aralığı ilə, onlayn."], castelo: ["https://castelodesaojorge.pt", "Onlayn bilet kassa növbəsini qısaldır."], oceanario: ["https://www.oceanario.pt", "Onlayn 10% ucuzdur."],
 };
 const TODO = [
- ["fado", "Fado axşamı, 27 dekabr 20:00", "2026-12-27"], ["pena", "Pena sarayı bileti, 28 dekabr 10:30", "2026-12-28"], ["jeronimos", "Jeronimuş bileti, 29 dekabr 10:00", "2026-12-29"], ["marinferno", "Kaşkayşda nahar, 30 dekabr 13:15", "2026-12-30"], ["nye", "Yeni il şamı, 31 dekabr 20:00", "2026-12-31"],
+ ["fado", "Fado axşamı, 27 dekabr 20:00", "2026-12-27"], ["pena", "Pena sarayı bileti, 28 dekabr 10:30", "2026-12-28"], ["jeronimos", "Jeronimuş bileti, 29 dekabr 10:00", "2026-12-29"],
+ ["farohotel", "Faro oteli, 29 dekabrdan", "2026-12-29"], ["faroyol", "Faroya yol: 7 yerlik maşın və ya qatar bileti", "2026-12-29", "https://www.cp.pt/passageiros/en", "Qatar bileti"], ["fpier", "Ria Formosa qayıq turu, 30 dekabr 10:30", "2026-12-30"],
+ ["nye", "Yeni il şamı Faroda, 31 dekabr 20:00", "2026-12-31"], ["geri", "2 yanvar 07:30, Farodan hava limanına maşın", "2026-12-31"],
 ];
 const INFO_HTML = `<div class="info">
 <div class="card warn"><h3>Bilməli olduğunuz 5 şey</h3><ul>
-<li><b>31 dekabrda metro tətili</b> elan olunub (24 saat). Dəqiq vəziyyəti bir gün əvvəl metrolisboa.pt saytında yoxlayın. Qatarlarda (CP) 31 dekabr 20:00 – 1 yanvar 06:00 tətil var.</li>
+<li><b>Qatar tətili (CP):</b> 31 dekabr 20:00 – 1 yanvar 06:00 elan olunub. Lissabon metrosu da 31 dekabrda tətildədir.</li>
 <li><b>Cibgirlər:</b> 28 nömrəli tramvay, Baixa və Yeni il izdihamı. Telefon və pasport öndə, bağlı cibdə.</li>
 <li><b>Masadakı çörək, zeytun, pendir pulludur</b> (“couvert”). Yemirsinizsə, qaytarın.</li>
 <li><b>65+ yaşa endirim</b> var: Jeronimuş və Belem qülləsi yarı qiymətə. Pasport göstərin.</li>
@@ -243,6 +275,7 @@ const INFO_HTML = `<div class="info">
 <li><b>Metro və avtobus:</b> bir gediş 1,90 €, 24 saat 7,25 €. Sintra və Kaşkayş qatarı daxil 24 saatlıq bilet 11,40 €. Hər nəfərə ayrı kart lazımdır.</li>
 <li><b>Glória, Bica və Lavra funikulyorları, Santa Justa lifti bağlıdır.</b> Graça funikulyoru işləyir (07:00–21:00).</li>
 <li>Hava limanından mərkəzə taksi ~20–30 dəq.</li></ul></div>
+<div class="card"><h3>Lissabon ↔ Faro</h3><ul><li><b>Maşın:</b> ~280 km, 2 saat 30–45 dəq. 7 nəfər və çamadanlar üçün ən rahatıdır.</li><li><b>Qatar:</b> Lissabon Oriente – Faro, 3–3,5 saat, günə 5 reys, ~23–31 €.</li><li><b>2 yanvar:</b> uçuşlar Lissabondandır, ona görə Farodan 07:30-da çıxın.</li></ul></div>
 <div class="card"><h3>Pul</h3><ul><li>Avro. Kart demək olar hər yerdə keçir, kiçik kafelər üçün 30–50 € nağd saxlayın.</li><li>Terminal soruşsa, həmişə <b>EUR</b> seçin, manat yox.</li><li>Bahşiş məcburi deyil: razı qalsanız 5–10%.</li><li>Bankomat üçün “Multibanco” yazılanı seçin, “Euronet” bahadır.</li></ul></div>
 <div class="card"><h3>Saat və hava</h3><ul><li>Lissabon Bakıdan <b>4 saat</b>, Barselona və Amsterdam <b>3 saat</b> geridir.</li><li>Gündüz ~15°, gecə ~8°, yağış tez-tez olur. Yığılan çətir və su keçirməyən gödəkçə götürün.</li><li>Gün ~17:20-də batır.</li></ul></div>
 <div class="card"><h3>Yemək vaxtları</h3><ul><li>Nahar 12:30–15:00, şam 19:30-dan sonra. Arada çox mətbəx bağlı olur.</li><li>7 nəfərlə restorana həmişə rezerv edin.</li></ul></div>
@@ -251,8 +284,8 @@ const INFO_HTML = `<div class="info">
 const PACK = [
  ["Sənədlər və pul", ["Pasport və Şengen vizası", "Uçuş biletləri, telefonda da", "Səfər sığortası", "Bank kartı, xaricdə işləməsi yoxlanılıb", "30–50 € nağd"]],
  ["Uçuşdan əvvəl", ["Onlayn qeydiyyat (AZAL və Vueling ayrıca)", "Baqaj çəkisi hər iki reys üçün yoxlanılıb", "Portuqaliya üçün internet: eSIM və ya rouminq", "Tətbiqdə bildirişlər və yer icazəsi açıqdır"]],
- ["Geyim", ["Altı sürüşməyən rahat ayaqqabı", "Su keçirməyən gödəkçə", "Şərf və papaq, Roka burnu küləklidir", "Fado və Yeni il şamı üçün səliqəli geyim"]],
- ["Əl çantası", ["Daimi dərmanlar", "Telefon doldurucu və powerbank", "Yığılan çətir (Yeni il meydanına buraxılmır)", "Öndə gəzdirmək üçün kiçik çanta"]],
+ ["Geyim", ["Altı sürüşməyən rahat ayaqqabı", "Su keçirməyən gödəkçə", "Şərf və papaq, okean sahili küləklidir", "Fado və Yeni il şamı üçün səliqəli geyim"]],
+ ["Əl çantası", ["Daimi dərmanlar", "Telefon doldurucu və powerbank", "Yığılan çətir", "Öndə gəzdirmək üçün kiçik çanta"]],
 ];
 const HELP = [
  ["Bu gün", "İndi nə var, sonra nə var. Günün bütün planı “Plan” bölməsindədir."],
